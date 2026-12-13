@@ -1,0 +1,444 @@
+# name|gender(f/m/u)|origin|pronunciation|meaning|optional speech override
+# a leading ~ marks a retired name: kept for old saves, not dealt in the deck
+~Harper|f|English|HAR-per|Harp player
+Audrey|f|English|AW-dree|Noble strength
+Edith|f|English|EE-dith|Prosperous in war
+Hazel|f|English|HAY-zul|The hazel tree
+Ivy|f|English|EYE-vee|Faithfulness; the ivy plant
+Willow|f|English|WIL-oh|The willow tree
+Poppy|f|English|POP-ee|The poppy flower
+Daisy|f|English|DAY-zee|Day's eye
+Holly|f|English|HOL-ee|The holly tree
+Wren|f|English|REN|Small songbird
+~Hayley|f|English|HAY-lee|Hay clearing
+~Brooke|f|English|BROOK|Small stream
+~Paige|f|English|PAYJ|Young attendant
+Scarlett|f|English|SKAR-let|Scarlet red
+Summer|f|English|SUM-er|The summer season
+Mildred|f|English|MIL-drid|Gentle strength
+~Kimberley|f|English|KIM-ber-lee|Royal fortress meadow
+Edward|m|English|ED-werd|Wealthy guardian
+Alfred|m|English|AL-fred|Wise counsel
+Edmund|m|English|ED-mund|Wealthy protector
+Wilfred|m|English|WIL-frid|Desiring peace
+~Wyatt|m|English|WY-ut|Brave in war
+~Bradley|m|English|BRAD-lee|Broad meadow
+~Winston|m|English|WIN-stun|Joy stone
+Oswald|m|English|OZ-wuld|Divine power
+~Chester|m|English|CHES-ter|Fortress
+~Stanley|m|English|STAN-lee|Stony meadow
+~Kingsley|m|English|KINGZ-lee|King's meadow
+~Ashton|m|English|ASH-tun|Ash tree town
+Alden|m|English|AWL-den|Old friend
+~Archer|m|English|AR-cher|Bowman
+~Hunter|m|English|HUN-ter|One who hunts
+~Milton|m|English|MIL-tun|Mill town
+~Ashley|u|English|ASH-lee|Ash tree meadow
+~Taylor|u|English|TAY-ler|Tailor
+~Blake|u|English|BLAYK|Dark or fair
+~Sidney|u|English|SID-nee|Wide island
+~Bailey|u|English|BAY-lee|Bailiff, steward
+~Harley|u|English|HAR-lee|Hare meadow
+~Ainsley|u|English|AYNZ-lee|One's own meadow
+~Ellery|u|English|EL-er-ee|Elder tree island
+~Shelby|u|English|SHEL-bee|Willow farm
+Saoirse|f|Irish|SEER-sha|Freedom
+Niamh|f|Irish|NEEV|Bright, radiant
+Aoife|f|Irish|EE-fa|Beauty, radiance
+Siobhán|f|Irish|shi-VAWN|God is gracious
+Caoimhe|f|Irish|KEE-va|Gentle, beautiful
+Róisín|f|Irish|roh-SHEEN|Little rose
+Orla|f|Irish|OR-la|Golden princess
+Ciara|f|Irish|KEER-a|Dark-haired
+Clodagh|f|Irish|KLOH-da|From the River Clody
+Gráinne|f|Irish|GRAWN-ya|Grain; love
+Méabh|f|Irish|MAYV|She who intoxicates
+Sadhbh|f|Irish|SIVE (rhymes with five)|Sweet, goodness|sighv
+Éabha|f|Irish|AY-va|Life
+Aisling|f|Irish|ASH-ling|Dream, vision
+Ailbhe|f|Irish|AL-va|White, bright
+Ríona|f|Irish|REE-uh-na|Queenly
+Fiadh|f|Irish|FEE-a|Wild; deer
+Sorcha|f|Irish|SUR-ka|Bright, radiant
+Nuala|f|Irish|NOO-la|Fair shoulder
+Deirdre|f|Irish|DEER-dra|Sorrowful
+Bríd|f|Irish|BREED|Exalted one
+Áine|f|Irish|AWN-ya|Radiance, splendour
+Muireann|f|Irish|MWIR-un|Sea-white
+Clíona|f|Irish|KLEE-uh-na|Shapely
+Laoise|f|Irish|LEE-sha|Radiant girl
+Erin|f|Irish|EH-rin|Ireland
+Oisín|m|Irish|uh-SHEEN|Little deer
+Cillian|m|Irish|KIL-ee-un|Little church
+Tadhg|m|Irish|TYG (rhymes with tiger)|Poet, philosopher|tyge
+Cian|m|Irish|KEE-un|Ancient, enduring
+Darragh|m|Irish|DA-ra|Oak tree
+Ruairí|m|Irish|ROR-ee|Red king
+Fionn|m|Irish|FIN|Fair, white
+Seán|m|Irish|SHAWN|God is gracious
+Pádraig|m|Irish|PAW-drig|Noble
+Conor|m|Irish|KON-er|Lover of hounds
+Diarmuid|m|Irish|DEER-mid|Without envy
+Eoin|m|Irish|OH-in|God is gracious
+Caoimhín|m|Irish|KEE-veen|Gentle birth
+Rónán|m|Irish|ROH-nawn|Little seal
+Rían|m|Irish|REE-un|Little king
+Cathal|m|Irish|KA-hul|Strong in battle
+Ciarán|m|Irish|KEER-awn|Little dark one
+Colm|m|Irish|KUL-um|Dove
+Dónal|m|Irish|DOH-nul|World ruler
+Lorcan|m|Irish|LOR-kun|Little fierce one
+Niall|m|Irish|NYE-ul|Champion
+Odhrán|m|Irish|OH-rawn|Pale green
+Aidan|m|Irish|AY-dun|Little fire
+Declan|m|Irish|DEK-lun|Full of goodness
+Brendan|m|Irish|BREN-dun|Prince
+Quinn|u|Irish|KWIN|Wisdom, counsel
+Riley|u|Irish|RY-lee|Valiant
+Casey|u|Irish|KAY-see|Vigilant
+Shea|u|Irish|SHAY|Admirable
+Teagan|u|Irish|TEE-gun|Poet
+Isla|f|Scottish|EYE-la|Island
+Eilidh|f|Scottish|AY-lee|Light
+Ailsa|f|Scottish|AYL-sa|Elf victory
+Mhairi|f|Scottish|VAH-ree|Star of the sea
+Kirsty|f|Scottish|KUR-stee|Follower of Christ
+Morag|f|Scottish|MOR-ag|Great
+Fiona|f|Scottish|fee-OH-na|Fair, white
+Greer|f|Scottish|GREER|Watchful
+Skye|f|Scottish|SKY|After the Isle of Skye
+Catriona|f|Scottish|ka-TREE-na|Pure
+Iona|f|Scottish|eye-OH-na|After the Isle of Iona
+Elspeth|f|Scottish|ELS-peth|God is my oath
+Isobel|f|Scottish|IZ-uh-bel|Pledged to God
+Shona|f|Scottish|SHOH-na|God is gracious
+Callum|m|Scottish|KAL-um|Dove
+Angus|m|Scottish|ANG-gus|One strength
+Hamish|m|Scottish|HAY-mish|Supplanter
+Lachlan|m|Scottish|LOKH-lun|From the land of lakes|lock lun
+Euan|m|Scottish|YOO-un|Born of the yew
+Alistair|m|Scottish|AL-is-ter|Defender of the people
+Finlay|m|Scottish|FIN-lee|Fair-haired warrior
+Murray|m|Scottish|MUR-ee|Sea settlement
+Duncan|m|Scottish|DUN-kun|Dark warrior
+Fraser|m|Scottish|FRAY-zer|Strawberry
+Iain|m|Scottish|EE-un|God is gracious
+Malcolm|m|Scottish|MAL-kum|Devotee of St Columba
+Douglas|m|Scottish|DUG-lus|Dark river
+Fergus|m|Scottish|FER-gus|Man of force
+Struan|m|Scottish|STROO-un|Stream
+Ross|m|Scottish|ROSS|Headland
+Rowan|u|Scottish|ROH-un|Rowan tree; little red one
+Lennox|u|Scottish|LEN-uks|Elm grove
+Blair|u|Scottish|BLAIR|Field, plain
+Logan|u|Scottish|LOH-gun|Small hollow
+Cameron|u|Scottish|KAM-er-un|Crooked nose
+Kyle|u|Scottish|KYL|Narrow strait
+Seren|f|Welsh|SEH-ren|Star
+Cerys|f|Welsh|KEH-ris|Love
+Bethan|f|Welsh|BETH-an|Pledged to God
+Megan|f|Welsh|MEG-an|Pearl
+Rhiannon|f|Welsh|ree-AN-un|Great queen
+Gwen|f|Welsh|GWEN|White, blessed
+Nia|f|Welsh|NEE-a|Radiance
+Ffion|f|Welsh|FEE-on|Foxglove
+Eira|f|Welsh|AY-ra|Snow
+Angharad|f|Welsh|ang-HA-rad|Much loved
+Tegan|f|Welsh|TEG-an|Lovely, fair
+Lowri|f|Welsh|LOW-ree|Laurel
+Mali|f|Welsh|MA-lee|Welsh form of Mary
+Anwen|f|Welsh|AN-wen|Very fair
+Elin|f|Welsh|EL-in|Light
+Branwen|f|Welsh|BRAN-wen|Fair raven
+Rhian|f|Welsh|REE-an|Maiden
+Dylan|m|Welsh|DUL-an|Son of the sea
+Rhys|m|Welsh|REES|Ardour, enthusiasm
+Gethin|m|Welsh|GETH-in|Dark-skinned
+Owain|m|Welsh|OH-wine|Young warrior
+Iestyn|m|Welsh|YES-tin|Just, fair
+Emrys|m|Welsh|EM-ris|Immortal
+Tomos|m|Welsh|TOM-oss|Twin
+Bryn|m|Welsh|BRIN|Hill
+Arthur|m|Welsh|AR-thur|Bear
+Idris|m|Welsh|ID-ris|Ardent lord
+Gareth|m|Welsh|GA-reth|Gentle
+Aled|m|Welsh|AL-ed|Offspring
+Cai|m|Welsh|KYE|Rejoice
+Gruffudd|m|Welsh|GRIF-ith|Strong lord
+Ianto|m|Welsh|YAN-toh|God is gracious
+Osian|m|Welsh|OSH-an|Little deer
+Taliesin|m|Welsh|tal-YES-in|Shining brow
+Morgan|u|Welsh|MOR-gan|Sea-born
+Ellis|u|Welsh|EL-is|Benevolent
+Wyn|u|Welsh|WIN|Fair, blessed
+Celyn|u|Welsh|KEL-in|Holly
+Tamsin|f|Cornish|TAM-zin|Twin
+Demelza|f|Cornish|de-MEL-za|Fort on the hill
+Morwenna|f|Cornish|mor-WEN-a|Maiden
+Elowen|f|Cornish|EL-oh-wen|Elm tree
+Jenna|f|Cornish|JEN-a|White, fair
+Kerensa|f|Cornish|ke-REN-za|Love
+Tristan|m|Cornish|TRIS-tun|Tumult
+Piran|m|Cornish|PEER-un|After St Piran, patron of tinners
+Jago|m|Cornish|JAY-go|Supplanter
+Kenver|m|Cornish|KEN-ver|Great chief
+Faith|f|English|FAYTH|Trust, belief
+Hope|f|English|HOHP|Hope, expectation
+Heather|f|English|HETH-er|The heather plant
+Fern|f|English|FURN|The fern plant
+Lark|f|English|LARK|Songbird
+Briar|f|English|BRY-er|Thorny wild rose
+Ember|f|English|EM-ber|Spark, glowing coal
+Meadow|f|English|MED-oh|Grassy field
+Clover|f|English|KLOH-ver|The clover flower
+Marigold|f|English|MA-ri-gohld|Mary's gold
+~Shirley|f|English|SHUR-lee|Bright meadow
+~Whitney|f|English|WIT-nee|White island
+~Beverley|f|English|BEV-er-lee|Beaver stream
+Hilda|f|English|HIL-da|Battle
+Ethel|f|English|ETH-ul|Noble
+Edwin|m|English|ED-win|Rich friend
+Alvin|m|English|AL-vin|Elf friend
+Harold|m|English|HA-rold|Army ruler
+Osborne|m|English|OZ-born|Divine bear
+~Dudley|m|English|DUD-lee|Dudda's clearing
+Cuthbert|m|English|KUTH-bert|Famous and bright
+Godwin|m|English|GOD-win|Friend of God
+Aldous|m|English|AWL-dus|Old, wise
+~Royston|m|English|ROY-stun|Royse's town
+~Bentley|m|English|BENT-lee|Bent-grass meadow
+~Dalton|m|English|DAWL-tun|Valley town
+~Easton|m|English|EES-tun|East town
+~Garfield|m|English|GAR-feeld|Triangular field
+~Harrison|m|English|HA-ri-sun|Son of Harry
+~Jackson|m|English|JAK-sun|Son of Jack
+~Lincoln|m|English|LING-kun|Lake colony
+~Preston|m|English|PRES-tun|Priest's town
+~Raleigh|m|English|RAW-lee|Deer meadow
+~Spencer|m|English|SPEN-ser|Steward
+~Thatcher|m|English|THACH-er|Roof thatcher
+~Tucker|m|English|TUK-er|Cloth fuller
+~Clayton|m|English|KLAY-tun|Clay settlement
+~Kingston|m|English|KINGZ-tun|King's town
+~Sutton|m|English|SUT-un|South town
+~Carter|m|English|KAR-ter|Cart driver
+~Mason|m|English|MAY-sun|Stoneworker
+~Cooper|m|English|KOO-per|Barrel maker
+~Fletcher|m|English|FLECH-er|Arrow maker
+~Beckett|m|English|BEK-it|Bee cottage
+~Sterling|m|English|STER-ling|Little star
+~Avery|u|English|AY-ver-ee|Elf ruler
+~Marley|u|English|MAR-lee|Pleasant wood
+~Oakley|u|English|OHK-lee|Oak meadow
+~Linden|u|English|LIN-den|Lime tree
+~Langley|u|English|LANG-lee|Long meadow
+~Kendall|u|English|KEN-dul|Valley of the River Kent
+~Leighton|u|English|LAY-tun|Herb garden
+~Presley|u|English|PREZ-lee|Priest's meadow
+~Hadley|u|English|HAD-lee|Heather meadow
+~Tyler|u|English|TY-ler|Tile maker
+~Parker|u|English|PAR-ker|Park keeper
+~Sawyer|u|English|SAW-yer|Woodcutter
+~Ripley|u|English|RIP-lee|Strip of land
+~Hollis|u|English|HOL-is|Near the holly trees
+Eimear|f|Irish|EE-mer|Swift
+Fionnuala|f|Irish|fin-NOO-la|Fair shoulder
+Ailís|f|Irish|AY-leesh|Noble
+Bláthnaid|f|Irish|BLAW-nid|Little flower
+Líadan|f|Irish|LEE-a-dun|Grey lady
+Mairéad|f|Irish|ma-RAYD|Pearl
+Treasa|f|Irish|TRASS-a|Strength
+Úna|f|Irish|OO-na|Lamb
+Bébhinn|f|Irish|BAY-veen|Sweet woman
+Cara|f|Irish|KA-ra|Friend
+Keela|f|Irish|KEE-la|Beautiful
+Kathleen|f|Irish|kath-LEEN|Pure
+Maureen|f|Irish|maw-REEN|Beloved
+Eileen|f|Irish|eye-LEEN|Light
+Noreen|f|Irish|no-REEN|Honour
+Shannon|f|Irish|SHAN-un|Old river
+Rory|m|Irish|ROR-ee|Red king
+Barra|m|Irish|BA-ra|Fair-haired
+Éamon|m|Irish|AY-mun|Wealthy protector
+Fiachra|m|Irish|FEE-uk-ra|Raven
+Lochlann|m|Irish|LOKH-lun|Viking, from the land of lakes|lock lun
+Oscar|m|Irish|OS-kar|Deer lover
+Ruadhán|m|Irish|ROO-awn|Little red-haired one
+Tiernan|m|Irish|TEER-nun|Lord
+Fintan|m|Irish|FIN-tun|White fire
+Finbar|m|Irish|FIN-bar|Fair-haired
+Desmond|m|Irish|DEZ-mund|Man from south Munster
+Cormac|m|Irish|KOR-mak|Son of the charioteer
+Eoghan|m|Irish|OH-in|Born of the yew
+Flann|m|Irish|FLAN|Red, ruddy
+Mannix|m|Irish|MAN-iks|Little monk
+Lugh|m|Irish|LOO|Light
+Nevin|m|Irish|NEV-in|Little saint
+Brian|m|Irish|BRY-un|Noble, strong
+Kevin|m|Irish|KEV-in|Gentle birth
+Ultan|m|Irish|UL-tun|Man from Ulster
+Ferdia|m|Irish|FER-dee-a|Man of God
+Dara|u|Irish|DA-ra|Oak tree
+Kerry|u|Irish|KEH-ree|Dark one
+Tierney|u|Irish|TEER-nee|Lord
+Regan|u|Irish|REE-gun|Little king
+Darcy|u|Irish|DAR-see|Dark one
+Bonnie|f|Scottish|BON-ee|Pretty, charming
+Maisie|f|Scottish|MAY-zee|Pearl
+Elsie|f|Scottish|EL-see|Pledged to God
+Kenna|f|Scottish|KEN-a|Born of fire
+Ainslie|f|Scottish|AYNZ-lee|One's own meadow
+Marsaili|f|Scottish|MAR-sha-lee|Pearl
+Rhona|f|Scottish|ROH-na|Rough island
+Davina|f|Scottish|da-VEE-na|Beloved
+Morven|f|Scottish|MOR-ven|Big mountain peak
+Mairi|f|Scottish|MAH-ree|Star of the sea
+Peigi|f|Scottish|PAY-gee|Pearl
+Ishbel|f|Scottish|ISH-bel|Pledged to God
+Ruaridh|m|Scottish|ROO-a-ree|Red king
+Gregor|m|Scottish|GREG-er|Watchful
+Kenneth|m|Scottish|KEN-eth|Handsome
+Graham|m|Scottish|GRAY-um|Gravelly homestead
+Gordon|m|Scottish|GOR-dun|Spacious fort
+Bruce|m|Scottish|BROOS|From Brix
+Craig|m|Scottish|KRAYG|Rock
+Keir|m|Scottish|KEER|Dark-skinned
+Ramsay|m|Scottish|RAM-zee|Wild garlic island
+Tavish|m|Scottish|TAV-ish|Twin
+Torquil|m|Scottish|TOR-kwil|Thor's cauldron
+Dougal|m|Scottish|DOO-gul|Dark stranger
+Grant|m|Scottish|GRANT|Large, great
+Niven|m|Scottish|NIV-un|Little saint
+Sholto|m|Scottish|SHOL-toh|Sower
+Lorne|m|Scottish|LORN|From Lorne in Argyll
+Lindsay|u|Scottish|LIN-zee|Island of linden trees
+Leslie|u|Scottish|LEZ-lee|Holly garden
+Arran|u|Scottish|A-run|After the Isle of Arran
+Innes|u|Scottish|IN-is|Island
+Brodie|u|Scottish|BROH-dee|Ditch, muddy place
+Mackenzie|u|Scottish|ma-KEN-zee|Son of the fair one
+Kerr|u|Scottish|KER|Marshland
+Leith|u|Scottish|LEETH|Flowing water
+Carys|f|Welsh|KA-ris|Love
+Alys|f|Welsh|AL-is|Noble
+Delyth|f|Welsh|DEL-ith|Pretty, neat
+Eluned|f|Welsh|el-IN-ed|Idol, icon
+Heledd|f|Welsh|HEL-eth|After a 7th-century princess|helleth
+Mererid|f|Welsh|meh-REH-rid|Pearl
+Nerys|f|Welsh|NEH-ris|Lady
+Olwen|f|Welsh|OL-wen|White footprint
+Siân|f|Welsh|SHAHN|God is gracious
+Glenys|f|Welsh|GLEN-is|Pure, holy
+Haf|f|Welsh|HAHV|Summer
+Manon|f|Welsh|MAN-on|Queen
+Mared|f|Welsh|MA-red|Pearl
+Sioned|f|Welsh|SHON-ed|God is gracious
+Tirion|f|Welsh|TEER-ee-on|Gentle, kind
+Winifred|f|Welsh|WIN-i-fred|Blessed peace
+Enfys|f|Welsh|EN-vis|Rainbow
+Catrin|f|Welsh|KAT-rin|Pure
+Eirlys|f|Welsh|AYR-lis|Snowdrop
+Gwyneth|f|Welsh|GWIN-eth|Blessed, happy
+Alun|m|Welsh|AL-in|Harmony
+Caradog|m|Welsh|ka-RAD-og|Beloved
+Dafydd|m|Welsh|DAV-ith|Beloved|davith
+Geraint|m|Welsh|GEH-rynt|Old|geh rynt
+Gwilym|m|Welsh|GWIL-im|Resolute protector
+Huw|m|Welsh|HYOO|Mind, spirit
+Ifan|m|Welsh|EE-van|God is gracious
+Maddox|m|Welsh|MAD-uks|Fortunate
+Rhodri|m|Welsh|ROD-ree|Wheel ruler
+Siôn|m|Welsh|SHAWN|God is gracious
+Steffan|m|Welsh|STEF-an|Crown
+Islwyn|m|Welsh|IS-loo-in|Below the grove
+Mabon|m|Welsh|MAB-on|Great son
+Hywel|m|Welsh|HUH-wel|Eminent
+Iwan|m|Welsh|EE-wan|God is gracious
+Tudor|m|Welsh|TYOO-der|People's ruler
+Glyn|m|Welsh|GLIN|Valley
+Lloyd|m|Welsh|LOYD|Grey, holy
+Afon|u|Welsh|AV-on|River
+Eirian|u|Welsh|AY-ree-an|Bright, beautiful
+Lowenna|f|Cornish|lo-WEN-a|Joy
+Wenna|f|Cornish|WEN-a|Fair, blessed
+Kerra|f|Cornish|KEH-ra|Dearer
+Ia|f|Cornish|EE-a|After St Ia of St Ives
+Rosen|f|Cornish|ROZ-en|Rose
+Senara|f|Cornish|se-NAH-ra|After St Senara of Zennor
+Morvoren|f|Cornish|mor-VOR-en|Mermaid
+Jory|m|Cornish|JOR-ee|Farmer
+Treeve|m|Cornish|TREEV|Homestead
+Morcum|m|Cornish|MOR-kum|Sea valley
+Kitto|m|Cornish|KIT-oh|Christ-bearer
+Petroc|m|Cornish|PET-rok|After St Petroc
+Denzel|m|Cornish|DEN-zul|From Denzell in Cornwall
+Charlotte|f|English|SHAR-lut|Free woman (from French)
+Amelia|f|English|a-MEE-lee-a|Work, industrious (Germanic roots)
+Elizabeth|f|English|i-LIZ-a-beth|God is my oath (Hebrew roots)
+Alice|f|English|AL-is|Noble (Germanic roots)
+Florence|f|English|FLOR-ens|Flourishing (Latin roots)
+Eleanor|f|English|EL-a-nor|Shining light
+Matilda|f|English|ma-TIL-da|Mighty in battle (Germanic roots)
+Emily|f|English|EM-i-lee|Eager, striving (Latin roots)
+Harriet|f|English|HA-ree-et|Ruler of the home
+Lucy|f|English|LOO-see|Light (Latin roots)
+Rosie|f|English|ROH-zee|Rose
+Evelyn|f|English|EV-a-lin|Wished-for
+Imogen|f|English|IM-o-jen|Maiden (from Shakespeare)
+Beatrice|f|English|BEE-a-tris|She who brings happiness (Latin roots)
+Victoria|f|English|vik-TOR-ee-a|Victory (Latin roots)
+Annabel|f|English|AN-a-bel|Lovable
+Mabel|f|English|MAY-bul|Lovable (Latin roots)
+Georgia|f|English|JOR-ja|Farmer (Greek roots)
+Sophie|f|English|SOH-fee|Wisdom (Greek roots)
+Jessica|f|English|JES-i-ka|God beholds (from Shakespeare)
+Violet|f|English|VY-o-lit|The violet flower
+Rose|f|English|ROHZ|The rose flower
+Lily|f|English|LIL-ee|The lily flower
+Edie|f|English|EE-dee|Prosperous in war
+Margaret|f|English|MAR-gret|Pearl (Greek roots)
+Catherine|f|English|KATH-rin|Pure (Greek roots)
+Jane|f|English|JAYN|God is gracious (Hebrew roots)
+Emma|f|English|EM-a|Whole, universal (Germanic roots)
+Ruby|f|English|ROO-bee|Red gemstone
+Grace|f|English|GRAYS|Grace, kindness
+Ellie|f|English|EL-ee|Light
+Phoebe|f|English|FEE-bee|Bright, radiant (Greek roots)
+George|m|English|JORJ|Farmer (Greek roots)
+Oliver|m|English|OL-i-ver|Olive tree
+Harry|m|English|HA-ree|Ruler of the home
+Henry|m|English|HEN-ree|Ruler of the home (Germanic roots)
+Thomas|m|English|TOM-us|Twin (Aramaic roots)
+William|m|English|WIL-yum|Resolute protector (Germanic roots)
+James|m|English|JAYMZ|Supplanter (Hebrew roots)
+Charles|m|English|CHARLZ|Free man (Germanic roots)
+Jack|m|English|JAK|God is gracious
+Albert|m|English|AL-bert|Noble and bright (Germanic roots)
+Frederick|m|English|FRED-rik|Peaceful ruler (Germanic roots)
+Theodore|m|English|THEE-o-dor|Gift of God (Greek roots)
+Benjamin|m|English|BEN-ja-min|Son of the right hand (Hebrew roots)
+Samuel|m|English|SAM-yoo-ul|God has heard (Hebrew roots)
+Joseph|m|English|JOH-zef|God will add (Hebrew roots)
+Edgar|m|English|ED-ger|Wealthy spear
+Leo|m|English|LEE-oh|Lion (Latin roots)
+Freddie|m|English|FRED-ee|Peaceful ruler
+Alfie|m|English|AL-fee|Wise counsel
+Archie|m|English|AR-chee|Truly brave
+Hugo|m|English|HYOO-go|Mind, spirit (Germanic roots)
+Rupert|m|English|ROO-pert|Bright fame
+Felix|m|English|FEE-liks|Lucky, happy (Latin roots)
+Jasper|m|English|JAS-per|Treasurer
+Toby|m|English|TOH-bee|God is good (Hebrew roots)
+Ernest|m|English|UR-nist|Serious, determined
+Walter|m|English|WAWL-ter|Army ruler (Germanic roots)
+Percy|m|English|PUR-see|Pierce the valley
+Ralph|m|English|RALF|Wolf counsel
+Dunstan|m|English|DUN-stun|Dark stone
+Cedric|m|English|SED-rik|Kindly, beloved
+Oswin|m|English|OZ-win|God's friend
+Charlie|u|English|CHAR-lee|Free man
+Frankie|u|English|FRANK-ee|Free one
+Robin|u|English|ROB-in|Bright fame
+Sam|u|English|SAM|God has heard
+Alex|u|English|AL-iks|Defender
+Billie|u|English|BIL-ee|Resolute protector
