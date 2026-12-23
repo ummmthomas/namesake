@@ -152,6 +152,7 @@ function SwipeRow({ children, label, onRemove }: { children: ReactNode; label: s
 export function MatchesView({
   loading,
   matches,
+  fresh,
   likes,
   ratings,
   partnerName,
@@ -161,6 +162,8 @@ export function MatchesView({
 }: {
   loading: boolean;
   matches: NameCard[];
+  /** Matches they've only just been shown. */
+  fresh: string[];
   likes: NameCard[];
   ratings: Ratings;
   partnerName: string;
@@ -183,6 +186,7 @@ export function MatchesView({
         <div className="nm">
           {n.name}
           {mode === "likes" && matchIds.has(n.id) && <span className="tag">Match</span>}
+          {mode === "matches" && !ratings[n.id]?.me && fresh.includes(n.id) && <span className="tag">New</span>}
           {mode === "matches" && ratings[n.id]?.me && <span className="mini">{stars(ratings[n.id].me)}</span>}
         </div>
         <div className="sub">{sub(n, geos)}</div>
@@ -334,7 +338,7 @@ export function RateView({
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (mode !== "deck" || (e.target as HTMLElement)?.closest?.("input,select,textarea")) return;
+      if (mode !== "deck" || (e.target as HTMLElement)?.closest?.("input,select,textarea") || document.querySelector(".match")) return;
       if (/^[1-5]$/.test(e.key)) rate(+e.key);
       if (e.key === "ArrowRight") skip();
       if (e.key === "Backspace") undo();

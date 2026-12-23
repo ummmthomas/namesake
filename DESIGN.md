@@ -23,7 +23,8 @@ Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, 
 - **Hem** (`.hem`). A running stitch inside a name card, in its gender colour. Only name cards have one, so they stay the thing to look at.
 - **Felt** (`components/Felt.tsx`). Cut-out shapes in peach, butter, mint, rose and lilac, with ink `--on-felt`. The same colours day and night.
 - **Dangle.** One felt piece on a cord, at the top of an empty state.
-- **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match".
+- **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match",
+  whether it happens live or was waiting when someone came back.
 - **Clouds** (`components/Clouds.tsx`). Behind the app and onboarding. Settings is plain sky.
 - **You are peach, your partner is lilac**, wherever avatars show initials.
 

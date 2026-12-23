@@ -12,11 +12,13 @@ import { GEOS, ME, PAIR, sampleClient } from "./sample";
 
 const full = sampleClient();
 const empty = sampleClient({ empty: true });
+const back = sampleClient({ unseen: 3 });
+const backOne = sampleClient({ unseen: 1 });
 const app = (sb: typeof full) => <NamesakeApp me={ME} pairs={[PAIR]} activeId={PAIR.id} geos={GEOS} origins={["English", "Irish", "Scottish", "Welsh", "Cornish"]} justPaired={false} rehearsal={sb} />;
 const SAM = { token: "sample", inviter_name: "Sam Sample", inviter_avatar: null };
 const invite = (status: string) => ({ ...SAM, invitee_name: "Alex", status });
 
-type Key = "home" | "login" | "loginError" | "welcome" | "invited" | "invite" | "inviteIn" | "used" | "declined" | "expired" | "missing" | "app" | "appEmpty" | "appLoading" | "settings" | "end";
+type Key = "home" | "login" | "loginError" | "welcome" | "invited" | "invite" | "inviteIn" | "used" | "declined" | "expired" | "missing" | "app" | "appEmpty" | "appBack" | "appBackOne" | "appLoading" | "settings" | "end";
 const LABELS: Record<Key, string> = {
   home: "Home",
   login: "Sign in",
@@ -31,6 +33,8 @@ const LABELS: Record<Key, string> = {
   missing: "Invite: not found",
   app: "App",
   appEmpty: "App: nothing yet",
+  appBack: "App: new matches",
+  appBackOne: "App: one new match",
   appLoading: "App: loading",
   settings: "Settings",
   end: "End",
@@ -81,6 +85,8 @@ export default function Preview() {
     missing: () => still(<InviteScreen token="sample" signedIn={false} />, "home"),
     app: () => app(full),
     appEmpty: () => app(empty),
+    appBack: () => app(back),
+    appBackOne: () => app(backOne),
     appLoading: () => <AppSkeleton />,
     settings: () => <Settings me={ME} pairs={[PAIR]} stats={{ [PAIR.id]: { swipes: 212, likes: 5, ratings: 2 } }} />,
     end: () =>
