@@ -91,6 +91,9 @@ npm run ingest                   # load the curated list + all sources into Supa
   Germany as a whole, Czechia, Hungary, Latvia, Luxembourg and the rest of Europe.
 - Visitors from mainland Europe see a name from their own country on the home page, from
   `src/lib/local-names.ts`. It relies on Vercel's `x-vercel-ip-country` header, so it's off locally.
+- Popularity in the app is for where the member is, from the same header and its region. Places map to charts
+  in `src/lib/home-geo.ts`: add new countries there too. With no charts for a place (or locally), cards show
+  up to three places instead.
 
 The curated collection lives in `data/curated.txt`, one name per line:
 `name|gender|origin|pronunciation|meaning|speech override`. A leading `~` retires a name.

@@ -55,6 +55,7 @@ export default function NamesakeApp({
   pairs,
   activeId,
   geos,
+  home,
   origins,
   justPaired,
 }: {
@@ -62,6 +63,8 @@ export default function NamesakeApp({
   pairs: PairView[];
   activeId: string;
   geos: Geo[];
+  /** The charts for where they are now, if we have any. */
+  home?: string;
   origins: string[];
   justPaired: boolean;
 }) {
@@ -370,7 +373,7 @@ export default function NamesakeApp({
   ];
 
   return (
-    <UICtx.Provider value={{ geos: geoMap, toast, meId: me.id, people }}>
+    <UICtx.Provider value={{ geos: geoMap, home, toast, meId: me.id, people }}>
       <div className="app">
         <header className="topbar">
           <PairSwitcher me={me} pairs={pairs} active={pair} onSwitch={switchPair} />

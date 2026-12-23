@@ -9,6 +9,8 @@ import { Bone } from "@/components/Skeleton";
 // ---------------------------------------------------------------- shared UI context
 interface Ctx {
   geos: Record<string, Geo>;
+  /** The charts for where the member is. Popularity is about there when we know it. */
+  home?: string;
   toast: (msg: string) => void;
   meId?: string;
   people?: Record<string, Person>;
@@ -82,9 +84,18 @@ export function popLine(p: Popularity, geos: Record<string, Geo>) {
   return `${flag} ${rank ? `#${rank} in ${place} (${when})` : `Out of the charts in ${place}. ${when}`}`.trim();
 }
 
-function PopRows({ pop, color, max = 3 }: { pop: Popularity[]; color: string; max?: number }) {
-  const { geos } = useUI();
-  const rows = byRelevance(pop, geos).slice(0, max).map((p) => ({ ...p, ...popParts(p, geos) }));
+/** The places to show: just the member's own if we know it, even when the name has never charted there. */
+export const localPop = (pop: Popularity[], geos: Record<string, Geo>, home?: string, max = 3) =>
+  home ? pop.filter((p) => p.geo === home) : byRelevance(pop, geos).slice(0, max);
+
+export const notCharted = (geos: Record<string, Geo>, home?: string) =>
+  home ? `Not in the top charts in ${geos[home]?.label ?? home} since ${geos[home]?.first_year ?? 1995}.` : "Not in the top charts since 1995. A rare find!";
+
+function PopRows({ pop, color }: { pop: Popularity[]; color: string }) {
+  const { geos, home } = useUI();
+  const shown = localPop(pop, geos, home);
+  const more = pop.length - shown.length;
+  const rows = shown.map((p) => ({ ...p, ...popParts(p, geos) }));
   return (
     <div className="pop">
       {rows.map((p) => (
@@ -97,7 +108,8 @@ function PopRows({ pop, color, max = 3 }: { pop: Popularity[]; color: string; ma
           {p.trend && <Sparkline trend={p.trend} color={color} />}
         </div>
       ))}
-      {pop.length > max && <div className="row muted">Also charted in {pop.length - max} more</div>}
+      {!rows.length && <div className="row muted">{notCharted(geos, home)}</div>}
+      {more > 0 && <div className="row muted">{rows.length ? "Also charted" : "Charted"} in {more} {home ? (more > 1 ? "other places" : "other place") : "more"}</div>}
     </div>
   );
 }
@@ -130,7 +142,9 @@ function RecBanner({ n }: { n: NameCard }) {
 export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
   const g = G[n.gender];
   const pop = n.popularity ?? [];
-  const { geos } = useUI();
+  const { geos, home } = useUI();
+  // the deck's own popularity follows the filters, so until the full record is here it may just be missing their place
+  const known = pop.length > 0 && (!n.popularityIs || !home || pop.some((p) => p.geo === home));
   return (
     <>
       <div className="tint" style={{ background: `linear-gradient(${g.bg},transparent)` }} />
@@ -145,7 +159,7 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
           {g.label}
         </span>
         {n.origin && <span className="pill">{n.origin}</span>}
-        {!n.origin && pop.some((p) => isCurrent(p, geos) && p.latest <= 100) && <span className="pill">Top 100</span>}
+        {!n.origin && pop.some((p) => (!home || p.geo === home) && isCurrent(p, geos) && p.latest <= 100) && <span className="pill">Top 100</span>}
       </div>
       <div className="cbody">
         <h1 className="name" style={{ "--len": n.name.length } as CSSProperties}>{n.name}</h1>
@@ -179,7 +193,7 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
         )}
         <dt>Popular</dt>
         <dd>
-          {pop.length ? (
+          {known ? (
             <PopRows pop={pop} color={g.c} />
           ) : n.popularityIs === "loading" ? (
             <div className="pop" role="status" aria-label="Loading popularity">
@@ -187,7 +201,7 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
               <Bone w="50%" />
             </div>
           ) : (
-            <span className="muted">{n.popularityIs === "failed" ? "Couldn\u2019t load this just now." : "Not in the top charts since 1995. A rare find!"}</span>
+            <span className="muted">{n.popularityIs === "failed" ? "Couldn\u2019t load this just now." : notCharted(geos)}</span>
           )}
         </dd>
       </dl>
