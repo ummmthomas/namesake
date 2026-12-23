@@ -362,22 +362,7 @@ main.view.scroller > * { flex-shrink: 0 }
 .brand { font: 600 24px/1 var(--serif); font-variation-settings: "SOFT" 100; letter-spacing: -.01em; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px }
 .brand svg { color: var(--brand) }
 .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 16px 0 }
-.hero h1 { font: 600 clamp(38px, 11vw, 52px)/1.02 var(--serif); font-variation-settings: "SOFT" 100, "opsz" 144; letter-spacing: -.02em; margin: 0 }
 .hero p { color: var(--muted); line-height: 1.45; margin: 0; font-size: 17px; max-width: 34ch }
-.hero .err { color: var(--danger) }
-.bottomcta { position: sticky; bottom: 0; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(transparent, var(--bg) 14px) }
-.bottomcta .tip { text-align: center; margin: 4px 0 0 }
-
-/* the home page deck: three names, fanned */
-.fan { position: relative; height: clamp(160px, calc(100dvh - 455px), 360px); /* gives way so the copy clears the button */ margin: 8px 0 6px }
-.fan .card { inset: 8% 14% 4% 10%; touch-action: auto; padding: 18px 20px; transition: none }
-.fan .card .name { font-size: clamp(40px, 12vw, 56px); margin-bottom: 10px }
-.fan .card:nth-child(1) { transform: rotate(-9deg) translate(-6%, 3%); opacity: .55 }
-.fan .card:nth-child(2) { transform: rotate(5deg) translate(9%, -1%); opacity: .8 }
-.fan .card:nth-child(3) { animation: nudge 1.6s .5s var(--ease) both }
-.fan .stamp.yes { opacity: 0; animation: stampin 1.6s .5s var(--ease) both }
-@keyframes nudge { 0% { transform: none } 45%, 70% { transform: translateX(22px) rotate(4deg) } 100% { transform: none } }
-@keyframes stampin { 0%, 20% { opacity: 0 } 45%, 70% { opacity: 1 } 100% { opacity: 0 } }
 
 .gbtn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; background: #fff; border: 1px solid #DADCE0; font-weight: 600; font-size: 16px; color: #1F1F1F }
 .gbtn:active { background: #F4F4F6 }
@@ -405,25 +390,106 @@ textarea.field { min-height: 76px; padding: 12px 14px; line-height: 1.35; resize
 .pickrow .textbtn { font-size: 15px; padding: 0 8px; flex: none }
 .rowc { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
 
-/* onboarding */
-.navrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px }
-.steps { display: flex; gap: 6px; flex: 0 1 120px }
-.steps i { flex: 1; height: 4px; border-radius: 4px; background: var(--bg2) }
-.steps i.on { background: var(--ink) }
-.panel { background: var(--card); border-radius: 20px; padding: 20px 18px }
-.panel + .panel { margin-top: 12px }
-.panel h2 { font: 600 26px/1.1 var(--serif); font-variation-settings: "SOFT" 100; margin: 0 0 8px }
-.panel p { color: var(--muted); margin: 0 0 16px; line-height: 1.45; font-size: 16px }
+/* onboarding, home, sign-in and invites: a cot mobile turning over a scalloped blanket. The mobile is sized in em, off the space it has. */
+.ob {
+  --sky: #CFE4F8; --puff: #E6F1FC; --cord: #7E8FB0; --wood: #D9A670; --woodlit: #F0CFA3; --thread: #F3A3B7;
+  position: fixed; inset: 0; max-width: 520px; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column;
+  background: var(--sky); font-family: ui-rounded, var(--sans);
+}
+html:has(.ob), body:has(.ob) { background: #CFE4F8 }
+.sky { position: relative; flex: 1 1 0; min-height: calc(var(--sat) + 210px) }
+.typing .sky { flex: none; height: calc(var(--sat) + 170px); min-height: 0 }
+.typing .blanket { flex: 1 1 0 }
+.obbrand { position: absolute; top: calc(var(--sat) + 6px); left: calc(var(--sal) + 18px) }
+.obback { position: absolute; top: calc(var(--sat) + 6px); left: calc(var(--sal) + 8px) }
+
+/* the cord it hangs from, with a bead for each step */
+.beads { position: absolute; top: 0; left: 50%; width: 2px; margin-left: -1px; height: calc(var(--sat) + 68px); background: var(--cord); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding-bottom: 4px; pointer-events: none }
+.beads i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--sky); box-shadow: inset 0 0 0 2px var(--cord); transition: background .3s .25s, box-shadow .3s .25s, transform .5s .25s cubic-bezier(.2, .9, .3, 1.6) }
+.beads i.on { box-shadow: none; transform: scale(1.15) }
+.beads i:nth-child(1).on { background: #FF9E73 }
+.beads i:nth-child(2).on { background: #FFD766 }
+.beads i:nth-child(3).on { background: #6CC79A }
+.beads i:nth-child(4).on { background: #F58AA5 }
+
+.cot { position: absolute; inset: calc(var(--sat) + 68px) 0 0; container-type: size; touch-action: none; cursor: grab }
+.rig { position: absolute; left: 50%; top: 0; width: 0; font-size: min(2.65cqh, 2.4cqw, 13px); transform-origin: 0 0 }
+.hoop { position: absolute; left: -20em; top: 0; width: 40em; height: 10em; overflow: visible }
+.hoop path { fill: none; stroke-linejoin: round }
+.wood { stroke: var(--wood); stroke-width: .95 }
+.grain { stroke: var(--woodlit); stroke-width: .28; transform: translateY(-.16px) }
+.cords line { stroke: var(--cord); stroke-width: .16; stroke-linecap: round }
+/* pieces are drawn at their nearest size (1.228x) and scaled down from there: see mobile-motion.ts */
+.hang { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform }
+.sway { position: absolute; left: -12.9em; width: 25.8em; padding-top: calc(var(--len) * 1.228); transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite alternate }
+.sway::before { content: ""; position: absolute; left: 50%; top: 0; width: .2em; height: calc((var(--len) + var(--tie)) * 1.228); margin-left: -.1em; border-radius: 1em; background: var(--cord) }
+.art { position: relative; display: block; width: 25.8em; height: 12.9em }
+.art.was { position: absolute; left: 0; bottom: 0 }
+.knot { position: absolute; left: -.62em; top: -.62em; width: 1.24em; height: 1.24em; border-radius: 50%; background: var(--woodlit); box-shadow: inset 0 0 0 .22em var(--wood) }
+.stitch { fill: none; stroke: #fff; stroke-width: 1.8; stroke-dasharray: 4.5 4; stroke-linecap: round; opacity: .85 }
+.cloud .stitch { stroke: #A9C4E4 }
+.letter { font: 600 28px/1 var(--serif); font-variation-settings: "SOFT" 100; fill: #221D33 }
+.letter.tag { font-size: 25px }
+.eyes { fill: none; stroke: #221D33; stroke-width: 2; stroke-linecap: round }
+.vacant { fill: var(--puff); fill-opacity: .55; stroke: var(--cord); stroke-width: 2; stroke-dasharray: 5 5; stroke-linecap: round }
+@keyframes sway { from { transform: rotate(-2.5deg) } to { transform: rotate(2.5deg) } }
+
+/* clouds by day, stars by night */
+/* placed against the screen, not the sky, so they hold still when the sheet moves */
+.drift { position: absolute; inset: 0 0 auto; height: 100dvh }
+.drift i { position: absolute; left: 0; width: 120px; height: 36px; border-radius: 36px; background: var(--puff); animation: drift 60s linear infinite }
+.drift i::before { content: ""; position: absolute; left: 26px; bottom: 8px; width: 56px; height: 56px; border-radius: 50%; background: inherit }
+.drift i:nth-child(1) { top: 12%; animation-delay: -14s }
+.drift i:nth-child(2) { top: 28%; scale: .7; animation-duration: 78s; animation-delay: -58s }
+.drift i:nth-child(3) { top: 42%; scale: 1.2; animation-duration: 90s; animation-delay: -38s }
+@keyframes drift { from { transform: translateX(-180px) } to { transform: translateX(600px) } }
+
+/* the blanket: scalloped trim, then a running stitch */
+.blanket { position: relative; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--card); box-shadow: 0 150px 0 var(--card), 0 300px 0 var(--card), 0 450px 0 var(--card) }
+.blanket::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 14px; background: radial-gradient(circle at 50% 100%, var(--card) 13.5px, transparent 14px) 0 0 / 28px 14px round }
+.blanket::after { content: ""; position: absolute; top: 5px; left: 0; right: 0; border-top: 2px dashed var(--thread) }
+.obstep { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px var(--sar) 0 var(--sal) }
+.obstep.leaving { position: absolute; inset: 0 0 auto; pointer-events: none }
+.obbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 22px 14px }
+.obbody:last-child { padding-bottom: calc(var(--sab) + 18px) }
+.obbody h1 { font: 600 clamp(29px, 8.6vw, 36px)/1.06 var(--serif); font-variation-settings: "SOFT" 100, "opsz" 144; letter-spacing: -.02em; margin: 0 0 8px; outline: none; text-wrap: balance; overflow-wrap: break-word }
+.obbody > p { color: var(--muted); margin: 0 0 16px; line-height: 1.4; text-wrap: pretty }
+.obbody > .err { color: var(--danger); margin: 12px 0 0 }
+.obfoot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 22px calc(var(--sab) + 14px) }
+.ob .btn, .ob .gbtn { border-radius: 999px; min-height: 54px }
+.ob .btn:not(.ghost) { background: var(--match); color: #fff }
+.ob .btn { transition: transform .35s cubic-bezier(.2, .9, .3, 1.8), opacity .12s }
+.ob .btn:active, .ob .gbtn:active { transform: scale(.95) }
+.ob .textbtn { color: var(--ink) }
+.ob .field { border-radius: 18px; min-height: 52px; padding: 0 18px }
+.ob .field:focus { box-shadow: inset 0 0 0 2px var(--match) }
+.obbody > p + p { margin-top: -6px }
+.obfoot .tip { text-align: center; margin: 6px 0 0 }
+.invited { background: var(--bg); border-radius: 26px; padding: 16px }
+.invited + .invited { margin-top: 10px }
+.pairbtns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 14px }
+.pairbtns .btn { padding: 0 12px }
+@media (prefers-color-scheme: dark) {
+  .ob { --sky: #26305F; --puff: #3A4580; --cord: #8E99C4; --wood: #B98A58; --woodlit: #DDB684; --thread: #8C4660 }
+  html:has(.ob), body:has(.ob) { background: #26305F }
+  .drift i { width: 5px; height: 5px; background: #FFE9A8; animation: twinkle 3.2s ease-in-out infinite alternate; box-shadow: 90px 46px 0 -1px #FFE9A8, 210px -22px 0 -1px #FFE9A8, 268px 60px 0 #FFE9A8 }
+  .drift i::before { display: none }
+  .drift i:nth-child(1) { left: 12%; animation-delay: 0s }
+  .drift i:nth-child(2) { left: 5%; animation-duration: 4.4s; animation-delay: -2s }
+  .drift i:nth-child(3) { left: 20%; animation-duration: 5.2s; animation-delay: -1s }
+  @keyframes twinkle { from { opacity: .25 } to { opacity: .95 } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift i:nth-child(1) { left: 8% }
+  .drift i:nth-child(2) { left: 68% }
+  .drift i:nth-child(3) { left: 24% }
+}
+
+/* shared by onboarding, settings and pairing */
 .prow { display: flex; align-items: center; gap: 12px }
 .prow .grow { flex: 1; min-width: 0 }
 .prow b { display: block; font-weight: 600 }
 .prow small { color: var(--muted); font-size: 14px; display: block }
-.contact { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border-radius: 12px; width: 100%; text-align: left }
-.contact:active, .contact.on { background: var(--tap) }
-.contact .who { flex: 1; min-width: 0 }
-.contact .who b { display: block; font-weight: 500 }
-.contact .who small { color: var(--muted); font-size: 14px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.contacts { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; margin: 6px -10px 0 }
 .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin: 6px 0 }
 .or::before, .or::after { content: ""; flex: 1; border-top: .5px solid var(--sep) }
 .linkbox { background: var(--bg2); border-radius: 12px; padding: 12px 14px; font-size: 14px; word-break: break-all; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace }

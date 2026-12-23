@@ -2,9 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 
-// Google sends people back here after sign-in. Exchanges the code for a session and,
-// when the contacts scope was granted, keeps Google's access token in a short-lived
-// httpOnly cookie so /api/contacts can read the person's contacts (it never reaches the page).
+// Google sends people back here after sign-in. Exchanges the code for a session.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
@@ -23,10 +21,5 @@ export async function GET(request: NextRequest) {
     if (!profile?.onboarded_at && !count) dest = "/onboarding";
   }
 
-  const res = NextResponse.redirect(`${origin}${dest}`);
-  const token = data.session.provider_token;
-  if (token && searchParams.get("contacts") === "1") {
-    res.cookies.set("g_contacts", token, { httpOnly: true, secure: origin.startsWith("https"), sameSite: "lax", path: "/api/contacts", maxAge: 50 * 60 });
-  }
-  return res;
+  return NextResponse.redirect(`${origin}${dest}`);
 }

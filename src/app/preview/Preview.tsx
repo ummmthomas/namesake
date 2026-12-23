@@ -1,0 +1,98 @@
+"use client";
+import { useState, type MouseEvent, type ReactNode } from "react";
+import Nursery from "@/components/Nursery";
+import HomeScreen from "../HomeScreen";
+import LoginScreen from "../login/LoginScreen";
+import InviteScreen from "../invite/[token]/InviteScreen";
+import Onboarding, { type Rehearsal } from "../onboarding/Onboarding";
+
+const ME = { name: "Alex Example", avatar: null };
+const SAM = { token: "sample", inviter_name: "Sam Sample", inviter_avatar: null };
+const invite = (status: string) => ({ ...SAM, invitee_name: "Alex", status });
+
+type Key = "home" | "login" | "loginError" | "welcome" | "invited" | "invite" | "inviteIn" | "used" | "declined" | "expired" | "missing" | "end";
+const LABELS: Record<Key, string> = {
+  home: "Home",
+  login: "Sign in",
+  loginError: "Sign in: error",
+  welcome: "Onboarding",
+  invited: "Onboarding: invited",
+  invite: "Invite: signed out",
+  inviteIn: "Invite: signed in",
+  used: "Invite: used",
+  declined: "Invite: declined",
+  expired: "Invite: expired",
+  missing: "Invite: not found",
+  end: "End",
+};
+
+export default function Preview() {
+  const [at, setAt] = useState<Key>("home");
+  const [run, setRun] = useState(0); // remounts onboarding so it starts over
+  const show = (k: Key) => {
+    setAt(k);
+    setRun((r) => r + 1);
+  };
+
+  const rehearsal: Rehearsal = {
+    rpc: async () => {
+      await new Promise((r) => setTimeout(r, 500));
+      return { data: "sample", error: null };
+    },
+    leave: (href) => show(href.startsWith("/invite/") ? "inviteIn" : "end"),
+  };
+
+  // These screens' buttons would sign in or call the database: go to the next screen instead.
+  const still = (screen: ReactNode, next: Key) => (
+    <div
+      onClickCapture={(e: MouseEvent) => {
+        const hit = (e.target as Element).closest("a, button");
+        if (!hit) return;
+        e.preventDefault();
+        e.stopPropagation();
+        show(hit.matches(".brand") ? "home" : next);
+      }}
+    >
+      {screen}
+    </div>
+  );
+
+  const screens: Record<Key, () => ReactNode> = {
+    home: () => still(<HomeScreen />, "welcome"),
+    login: () => still(<LoginScreen next="/app" />, "welcome"),
+    loginError: () => still(<LoginScreen next="/app" error="access_denied" />, "welcome"),
+    welcome: () => <Onboarding me={ME} invites={[]} startStep="welcome" hasPairs={false} rehearsal={rehearsal} />,
+    invited: () => <Onboarding me={ME} invites={[SAM]} startStep="welcome" hasPairs={false} rehearsal={rehearsal} />,
+    invite: () => still(<InviteScreen inv={invite("open")} token="sample" signedIn={false} />, "inviteIn"),
+    inviteIn: () => still(<InviteScreen inv={invite("open")} token="sample" signedIn />, "end"),
+    used: () => still(<InviteScreen inv={invite("accepted")} token="sample" signedIn={false} />, "home"),
+    declined: () => still(<InviteScreen inv={invite("declined")} token="sample" signedIn={false} />, "home"),
+    expired: () => still(<InviteScreen inv={invite("expired")} token="sample" signedIn={false} />, "home"),
+    missing: () => still(<InviteScreen token="sample" signedIn={false} />, "home"),
+    end: () =>
+      still(
+        <Nursery me="Alex" partner="Sam" title="End of the preview" foot={<button className="btn block">Start again</button>}>
+          <p>From here, the real app opens on the swipe deck.</p>
+        </Nursery>,
+        "home"
+      ),
+  };
+
+  return (
+    <>
+      <div key={`${at}${run}`}>{screens[at]()}</div>
+      <select
+        aria-label="Preview screen"
+        value={at}
+        onChange={(e) => show(e.target.value as Key)}
+        style={{ position: "fixed", top: 14, right: 12, zIndex: 100, width: 118, height: 32, padding: "0 8px", border: 0, borderRadius: 16, fontSize: 13, background: "var(--card)", color: "var(--ink)" }}
+      >
+        {(Object.keys(LABELS) as Key[]).map((k) => (
+          <option key={k} value={k}>
+            {LABELS[k]}
+          </option>
+        ))}
+      </select>
+    </>
+  );
+}

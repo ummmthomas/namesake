@@ -6,31 +6,46 @@ import { firstName } from "@/lib/types";
 import Avatar from "@/components/Avatar";
 import PartnerPicker, { type Picked } from "@/components/PartnerPicker";
 import InviteShare from "@/components/InviteShare";
-import Brand from "@/components/Brand";
 import { ChevronLeft } from "@/components/icons";
+import { haptic } from "@/lib/haptics";
+import Blanket from "@/components/Blanket";
+import { Screen } from "@/components/Nursery";
+import Sky from "@/components/Sky";
 
-type Step = "welcome" | "invite" | "name" | "share";
+type Step = "welcome" | "link" | "invite" | "name" | "share";
+const STEP_INDEX: Record<Step, number> = { welcome: 0, link: 0, invite: 1, name: 2, share: 3 };
 interface Invite {
   token: string;
   inviter_name: string | null;
   inviter_avatar: string | null;
 }
 
+/** Stands in for the database and page changes in the local preview at /preview. */
+export interface Rehearsal {
+  rpc: (fn: string, args: object) => Promise<{ data: unknown; error: { message: string } | null }>;
+  leave: (href: string) => void;
+}
+
 export default function Onboarding({
   me,
   invites,
   startStep,
-  contactsReturn,
   hasPairs,
+  rehearsal,
 }: {
   me: { name: string; avatar: string | null };
   invites: Invite[];
   startStep: Step;
-  contactsReturn: boolean;
   hasPairs: boolean;
+  rehearsal?: Rehearsal;
 }) {
-  const sb = supabaseBrowser();
   const router = useRouter();
+  const rpc: Rehearsal["rpc"] = rehearsal?.rpc ?? (async (fn, args) => supabaseBrowser().rpc(fn, args));
+  const leave = (href: string) => {
+    if (rehearsal) return rehearsal.leave(href);
+    router.push(href);
+    router.refresh();
+  };
   const [step, setStep] = useState<Step>(startStep);
   const [pending, setPending] = useState(invites);
   const [partner, setPartner] = useState<Picked | null>(null);
@@ -39,22 +54,31 @@ export default function Onboarding({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [linkInput, setLinkInput] = useState("");
+  const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  const [typing, setTyping] = useState(false); // makes room for the keyboard; held until the step changes so buttons don't move under a tap
+
+  function go(next: Step, way: "fwd" | "back" = "fwd") {
+    haptic(8);
+    setErr("");
+    setDir(way);
+    setTyping(false);
+    setStep(next);
+  }
 
   async function accept(t: string) {
     setBusy(true);
     setErr("");
-    const { error } = await sb.rpc("accept_invite", { p_token: t });
+    const { error } = await rpc("accept_invite", { p_token: t });
     if (error) {
       setErr(error.message);
       setBusy(false);
       return;
     }
-    router.push("/app?matched=1");
-    router.refresh();
+    leave("/app?matched=1");
   }
 
   async function decline(t: string) {
-    await sb.rpc("decline_invite", { p_token: t });
+    await rpc("decline_invite", { p_token: t });
     setPending((p) => p.filter((i) => i.token !== t));
   }
 
@@ -62,163 +86,163 @@ export default function Onboarding({
     if (!partner) return;
     setBusy(true);
     setErr("");
-    const { data: pairId, error } = await sb.rpc("create_pair", { p_name: pairName.trim() || null });
+    const { data: pairId, error } = await rpc("create_pair", { p_name: pairName.trim() || null });
     if (error) {
       setErr(error.message);
       setBusy(false);
       return;
     }
-    const { data: t, error: e2 } = await sb.rpc("create_invite", { p_pair: pairId, p_email: partner.email || null, p_name: partner.name });
+    const { data: t, error: e2 } = await rpc("create_invite", { p_pair: pairId, p_email: partner.email || null, p_name: partner.name });
     setBusy(false);
     if (e2) return setErr(e2.message);
     setToken(t as string);
-    setStep("share");
+    go("share");
   }
 
-  const stepIndex = { welcome: 0, invite: 1, name: 2, share: 3 }[step];
+  const back: (() => void) | null =
+    step === "link" ? () => go("welcome", "back")
+    : step === "invite" ? () => (hasPairs && startStep !== "welcome" ? leave("/app") : go("welcome", "back"))
+    : step === "name" ? () => go("invite", "back")
+    : null;
+
+  const inviteId = linkInput.match(/invite\/([\w-]+)/)?.[1];
+  const openInvite = () => inviteId && leave(`/invite/${inviteId}`);
+  const them = firstName(partner?.name);
 
   return (
-    <div className="page">
-      <div className="navrow" style={{ marginBottom: 14 }}>
-        <Brand />
-        <div className="steps" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={stepIndex + 1} aria-label="Setup progress">
-          {[0, 1, 2, 3].map((i) => (
-            <i key={i} className={i <= stepIndex ? "on" : ""} />
-          ))}
-        </div>
-      </div>
+    <div className={`ob${typing ? " typing" : ""}`}>
+      <Sky
+        me={me.name}
+        partner={partner?.name ?? (step === "welcome" ? pending[0]?.inviter_name : null)}
+        steps={{ at: STEP_INDEX[step], of: 4 }}
+      >
+        {back && (
+          <button className="iconbtn obback" aria-label="Back" onClick={back}>
+            <ChevronLeft size={26} />
+          </button>
+        )}
+      </Sky>
 
-      {step === "welcome" && (
-        <>
-          <div className="panel">
-            <div className="prow" style={{ marginBottom: 12 }}>
-              <Avatar name={me.name} url={me.avatar} size="lg" />
-              <div className="grow">
-                <h2 style={{ margin: 0 }}>Hi {firstName(me.name)}</h2>
-                <small className="muted">Let&apos;s pair you up with your partner.</small>
-              </div>
-            </div>
-            <p>
-              Namesake works in pairs. You each swipe on your own phone, and a name only becomes a match when you both
-              swipe right on it. You can be in more than one pair, say one with your partner and one with a sibling, and
-              switch between them.
-            </p>
-          </div>
-
-          {pending.map((i) => (
-            <div className="panel" key={i.token}>
-              <div className="prow" style={{ marginBottom: 12 }}>
-                <Avatar name={i.inviter_name} url={i.inviter_avatar} size="lg" />
-                <div className="grow">
-                  <b>{i.inviter_name ?? "Someone"} invited you</b>
-                  <small>to pick baby names together</small>
+      <Blanket screen={step} way={dir} onFocus={(e) => e.target.matches(".field") && setTyping(true)}>
+        {step === "welcome" && (
+          <Screen
+            title={pending.length === 1 && pending[0].inviter_name ? `${firstName(pending[0].inviter_name)} wants to find a name with you` : pending.length ? "You\u2019re invited to find a name" : `Hi ${me.name.trim() ? firstName(me.name) : "there"}, let\u2019s find a name`}
+            foot={
+              <>
+                <button className={`btn block${pending.length ? " ghost" : ""}`} onClick={() => go("invite")}>
+                  {pending.length ? "Start my own pair" : "Invite my partner"}
+                </button>
+                <button className="textbtn" onClick={() => go("link")}>
+                  I have an invite link
+                </button>
+              </>
+            }
+          >
+            <p>You each swipe through baby names on your own phone. When you both love one, it&apos;s a match.</p>
+            {pending.map((i) => (
+              <div className="invited" key={i.token}>
+                <div className="prow">
+                  <Avatar name={i.inviter_name} url={i.inviter_avatar} size="lg" />
+                  <div className="grow">
+                    <b>{i.inviter_name ?? "Someone"} invited you</b>
+                    <small>to pick baby names together</small>
+                  </div>
+                </div>
+                <div className="pairbtns">
+                  <button className="btn ghost" disabled={busy} onClick={() => decline(i.token)}>
+                    Not now
+                  </button>
+                  <button className="btn" disabled={busy} onClick={() => accept(i.token)}>
+                    {busy ? "Pairing you up…" : "Pair up"}
+                  </button>
                 </div>
               </div>
-              <div className="btnstack">
-                <button className="btn yes" disabled={busy} onClick={() => accept(i.token)}>
-                  Accept and pair up
-                </button>
-                <button className="btn ghost" disabled={busy} onClick={() => decline(i.token)}>
-                  Not now
-                </button>
-              </div>
-            </div>
-          ))}
+            ))}
+            {err && <p className="err" role="alert">{err}</p>}
+          </Screen>
+        )}
 
-          <div className="panel">
-            <h2>{pending.length ? "Or start your own pair" : "Start a pair"}</h2>
-            <p>Invite your partner from your contacts. You can start swiping straight away, and your likes will be waiting for them.</p>
-            <button className="btn block" onClick={() => setStep("invite")}>
-              Invite my partner
-            </button>
-          </div>
-
-          <div className="panel">
-            <h2>Got an invite link?</h2>
-            <p>Paste the link your partner sent you.</p>
-            <div className="stack">
-              <input className="field" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="Paste the link here" value={linkInput} onChange={(e) => setLinkInput(e.target.value)} />
-              <button
-                className="btn ghost block"
-                disabled={!/invite\/[\w-]+/.test(linkInput)}
-                onClick={() => router.push(`/invite/${linkInput.match(/invite\/([\w-]+)/)![1]}`)}
-              >
+        {step === "link" && (
+          <Screen
+            title="Paste your invite link"
+            foot={
+              <button className="btn block" disabled={!inviteId} onClick={openInvite}>
                 Open invite
               </button>
-            </div>
-          </div>
-          {err && <p className="err">{err}</p>}
-        </>
-      )}
-
-      {step === "invite" && (
-        <div className="panel">
-          <h2>Who are you picking names with?</h2>
-          <p>Choose them from your contacts. We only use this to address your invite, and we never message anyone without you.</p>
-          <PartnerPicker
-            returnTo={`/onboarding?step=contacts${hasPairs ? "&new=1" : ""}`}
-            autoLoad={contactsReturn}
-            onPick={(p) => {
-              setPartner(p);
-              setStep("name");
-            }}
-          />
-          {(hasPairs || startStep === "welcome") && (
-            <button className="textbtn muted" style={{ marginTop: 8 }} onClick={() => (hasPairs ? router.push("/app") : setStep("welcome"))}>
-              <ChevronLeft size={18} /> Back
-            </button>
-          )}
-        </div>
-      )}
-
-      {step === "name" && partner && (
-        <div className="panel">
-          <h2>You &amp; {firstName(partner.name)}</h2>
-          <p>Give this pair a name if you like. It helps when you&apos;re in more than one.</p>
-          <div className="stack">
+            }
+          >
+            <p>It&apos;s the link your partner sent you from Namesake.</p>
             <input
               className="field"
-              placeholder={`e.g. Baby ${firstName(partner.name)} & ${firstName(me.name)}`}
+              type="url"
+              inputMode="url"
+              autoCapitalize="off"
+              autoCorrect="off"
+              enterKeyHint="go"
+              aria-label="Invite link"
+              placeholder="Paste the link here"
+              value={linkInput}
+              onChange={(e) => setLinkInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && openInvite()}
+            />
+          </Screen>
+        )}
+
+        {step === "invite" && (
+          <Screen title="Who are you picking names with?">
+            <p>We only use this to address the invite. You send it yourself.</p>
+            <PartnerPicker
+              onPick={(p) => {
+                setPartner(p);
+                go("name");
+              }}
+            />
+          </Screen>
+        )}
+
+        {step === "name" && partner && (
+          <Screen
+            title={`You & ${them}`}
+            foot={
+              <button className="btn block" disabled={busy} onClick={createPairAndInvite}>
+                {busy ? "Setting up…" : "Create invite"}
+              </button>
+            }
+          >
+            <p>Give your pair a name if you like. It helps when you&apos;re in more than one.</p>
+            <input
+              className="field"
+              aria-label="Pair name (optional)"
+              placeholder={`e.g. Baby ${them} & ${firstName(me.name)}`}
               value={pairName}
               onChange={(e) => setPairName(e.target.value)}
               maxLength={40}
+              enterKeyHint="done"
             />
-            <button className="btn block" disabled={busy} onClick={createPairAndInvite}>
-              {busy ? "Setting up…" : "Create invite"}
-            </button>
-            <button className="textbtn muted" onClick={() => setStep("invite")}>
-              <ChevronLeft size={18} /> Choose someone else
-            </button>
-          </div>
-          {err && <p className="err">{err}</p>}
-        </div>
-      )}
+            {err && <p className="err" role="alert">{err}</p>}
+          </Screen>
+        )}
 
-      {step === "share" && partner && token && (
-        <>
-          <div className="panel">
-            <h2>Send {firstName(partner.name)} the invite</h2>
+        {step === "share" && partner && token && (
+          <Screen
+            title={`Send ${them} the invite`}
+            foot={
+              <button
+                className="btn ghost block"
+                onClick={() => leave("/app")}
+              >
+                Start swiping
+              </button>
+            }
+          >
             <p>
-              When they open the link and sign in with Google, you&apos;ll be paired.
-              {partner.email ? ` It will also be waiting for them if they sign in as ${partner.email}.` : ""}
+              You&apos;ll be paired once they open it and sign in with Google.
+              {partner.email ? ` It will also be waiting if they sign in as ${partner.email}.` : ""} You can start now, and your likes will be saved.
             </p>
             <InviteShare token={token} inviteeName={partner.name} inviteeEmail={partner.email} myName={me.name} />
-          </div>
-          <div className="panel">
-            <h2>Start swiping</h2>
-            <p>No need to wait. Your likes are saved, and matches appear as soon as {firstName(partner.name)} likes the same names.</p>
-            <button
-              className="btn block"
-              onClick={() => {
-                router.push("/app");
-                router.refresh();
-              }}
-            >
-              Go to my names
-            </button>
-          </div>
-        </>
-      )}
+          </Screen>
+        )}
+      </Blanket>
     </div>
   );
 }
