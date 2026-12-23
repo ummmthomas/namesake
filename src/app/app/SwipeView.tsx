@@ -17,6 +17,7 @@ export default function SwipeView({
   queue,
   loading,
   filters,
+  partnerFilters,
   left,
   canUndo,
   onDecide,
@@ -28,6 +29,7 @@ export default function SwipeView({
   queue: NameCard[];
   loading: boolean;
   filters: string;
+  partnerFilters: string | null; // null when there's no partner to show, or they aren't loaded yet
   left: string;
   canUndo: boolean;
   onDecide: (n: NameCard, yes: boolean) => void;
@@ -129,9 +131,12 @@ export default function SwipeView({
   const show = queue.slice(0, 3);
   return (
     <main className="view">
-      <button className="filterpill" onClick={onFilters} aria-label={`Filters: ${filters}. ${left}`}>
+      <button className="filterpill" onClick={onFilters} aria-label={`Filters: ${filters}. ${partnerFilters ? `${partnerFilters}. ` : ""}${left}`}>
         <SlidersIcon size={18} />
-        <span className="what">{filters}</span>
+        <span className="what">
+          <span>{filters}</span>
+          {partnerFilters && <small>{partnerFilters}</small>}
+        </span>
         <span className="left">{left}</span>
       </button>
       <div className="deck" ref={deckRef}>
