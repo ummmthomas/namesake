@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { haptic } from "@/lib/haptics";
+import { stillness } from "@/lib/mobile-motion";
 import { DeckIcon, GearIcon, MatchesIcon, PlusIcon, RibbonIcon, StarIcon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
@@ -17,6 +18,8 @@ import { MatchesView, RateView, FinalView, finalNames, type Ratings } from "./Li
 import FilterSheet from "./FilterSheet";
 import RecommendSheet from "./RecommendSheet";
 import PairSwitcher from "./PairSwitcher";
+
+const MOMENT_LEAVES = 480; // ms, as long as .match.leaving takes in globals.css
 
 type View = "swipe" | "matches" | "rate" | "final";
 type DeckRow = NameCard & { remaining: number };
@@ -99,7 +102,7 @@ export default function NamesakeApp({
   const [sheet, setSheet] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
   /** Matches being celebrated: live ones, or those made while the member was away. */
-  const [moment, setMoment] = useState<{ names: NameCard[]; away: boolean } | null>(null);
+  const [moment, setMoment] = useState<{ names: NameCard[]; away: boolean; leaving?: boolean } | null>(null);
   const [fresh, setFresh] = useState<string[]>([]); // tagged as new in the list
   const announced = useRef(new Set<string>()); // so the live event and a refresh can't both celebrate a match
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -169,8 +172,16 @@ export default function NamesakeApp({
     const ids = news.map((n) => n.id);
     ids.forEach((id) => announced.current.add(id));
     setFresh((f) => (away ? ids : [...f, ...ids]));
-    setMoment((m) => (m ? { ...m, names: [...m.names, ...news] } : { names: news, away }));
+    setMoment((m) => (m && !m.leaving ? { ...m, names: [...m.names, ...news] } : { names: news, away }));
   }, []);
+
+  const closeMoment = useCallback(() => setMoment((m) => (m && !m.leaving ? { ...m, leaving: true } : m)), []);
+  const leaving = !!moment?.leaving;
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(() => setMoment(null), stillness() ? 0 : MOMENT_LEAVES);
+    return () => clearTimeout(t);
+  }, [leaving]);
 
   /** Their matches, bringing up any they haven't been shown yet. */
   const loadMatches = useCallback(async () => {
@@ -426,7 +437,7 @@ export default function NamesakeApp({
 
   return (
     <UICtx.Provider value={{ geos: geoMap, home, toast, meId: me.id, people }}>
-      <div className="app">
+      <div className={`app${moment && !leaving ? " behind" : ""}`}>
         <Clouds />
         <header className="topbar">
           <PairSwitcher me={me} pairs={pairs} active={pair} onSwitch={switchPair} />
@@ -507,22 +518,21 @@ export default function NamesakeApp({
 
         {moment && (
           <MatchMoment
+            key={moment.names[0].id}
+            leaving={leaving}
             names={moment.names.map((n) => withRec(withPop(n, pops), recs))}
             away={moment.away}
             me={me.name}
             partner={pair.partner?.display_name}
             partnerName={partnerName}
             onSeen={markSeen}
-            onRate={() => {
-              setMoment(null);
-              setView("rate");
-            }}
+            onRate={rate}
             onList={() => {
               void markSeen(moment.names.map((n) => n.id));
-              setMoment(null);
               setView("matches");
+              closeMoment();
             }}
-            onClose={() => setMoment(null)}
+            onClose={closeMoment}
           />
         )}
       </div>

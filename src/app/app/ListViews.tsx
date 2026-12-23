@@ -5,6 +5,7 @@ import { haptic } from "@/lib/haptics";
 import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
 import { Bone, CardSkeleton, RowsSkeleton } from "@/components/Skeleton";
 import { Dangle, type FeltPiece } from "@/components/Felt";
+import BigStars, { StarScale } from "./BigStars";
 import { CardFace, SpeakButton, byRelevance, popLine, useRecommender, useUI } from "./Card";
 
 export type Ratings = Record<string, { me?: number; partner?: number }>;
@@ -284,7 +285,7 @@ export function RateView({
   const [skipped, setSkipped] = useState<string[]>([]);
   const [history, setHistory] = useState<string[]>([]);
   const [front, setFront] = useState<string | null>(null);
-  const [hover, setHover] = useState(0);
+  const [picked, setPicked] = useState(0);
   const busy = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const stampRef = useRef<HTMLDivElement>(null);
@@ -299,7 +300,7 @@ export function RateView({
     if (!n || busy.current) return;
     busy.current = true;
     haptic(k >= 4 ? 12 : 6);
-    setHover(k);
+    setPicked(k);
     if (stampRef.current) {
       stampRef.current.textContent = stars(k);
       stampRef.current.classList.add("show");
@@ -315,7 +316,7 @@ export function RateView({
     }, 260);
     setTimeout(() => {
       busy.current = false;
-      setHover(0);
+      setPicked(0);
       setHistory((h) => [...h, n.id]);
       setSkipped((s) => s.filter((x) => x !== n.id));
       onRate(n, k);
@@ -338,7 +339,7 @@ export function RateView({
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (mode !== "deck" || (e.target as HTMLElement)?.closest?.("input,select,textarea") || document.querySelector(".match")) return;
+      if (mode !== "deck" || (e.target as HTMLElement)?.closest?.("input,select,textarea") || document.querySelector(".match:not(.leaving)")) return;
       if (/^[1-5]$/.test(e.key)) rate(+e.key);
       if (e.key === "ArrowRight") skip();
       if (e.key === "Backspace") undo();
@@ -404,26 +405,12 @@ export function RateView({
           )}
           {!loading && !!q.length && (
             <div style={{ flex: "none" }}>
-              <div className="bigstars" role="group" aria-label="Your rating" onPointerLeave={() => !busy.current && setHover(0)}>
-                {[1, 2, 3, 4, 5].map((k) => (
-                  <button
-                    key={k}
-                    className={`bigstar ${k <= hover ? "on" : ""}`}
-                    aria-label={`${k} star${k > 1 ? "s" : ""}`}
-                    onPointerOver={(e) => e.pointerType === "mouse" && !busy.current && setHover(k)}
-                    onClick={() => rate(k)}
-                  >
-                    ★
-                  </button>
-                ))}
-              </div>
+              <BigStars value={picked} onPick={rate} />
               <div className="ratectl">
                 <button className="ctlbtn" disabled={!history.length} onClick={undo}>
                   <UndoIcon size={17} /> Undo
                 </button>
-                <span className="scale" aria-hidden>
-                  Not keen <i /> Love it
-                </span>
+                <StarScale />
                 <button className="ctlbtn" disabled={q.length < 2} onClick={skip}>
                   Skip
                 </button>

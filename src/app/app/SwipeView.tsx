@@ -127,7 +127,7 @@ export default function SwipeView({
   // keyboard
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest?.("input,select,textarea") || document.querySelector(".sheet.open, .asheet.open, .match")) return;
+      if ((e.target as HTMLElement)?.closest?.("input,select,textarea") || document.querySelector(".sheet.open, .asheet.open, .match:not(.leaving)")) return;
       if (e.key === "ArrowRight") decide(true);
       if (e.key === "ArrowLeft") decide(false);
       if (e.key === "Backspace" || (e.key === "z" && (e.metaKey || e.ctrlKey))) onUndo();
