@@ -1,5 +1,7 @@
 import { rangeOf, type Metric, type RangeKey, type UsageReport } from "@/lib/usage";
 
+const NAMES = ["Alex Example", "Sam Sample", "Priya Placeholder", null, "Maximiliana Featherstonehaugh-Example", "Jo", "Morgan Mockup", "Robin Testcase", "Charlie Dummy"];
+
 /** Made-up numbers in the shape of `usage_report`. The same every time, so designs can be compared. */
 export function sampleUsage(range: RangeKey, empty = false): UsageReport {
   const span = rangeOf(range).days ?? 26 * 7;
@@ -24,15 +26,20 @@ export function sampleUsage(range: RangeKey, empty = false): UsageReport {
     return {
       ...base,
       journey: { joined: 0, set_up: 0, swiped: 0, paired: 0, matched: 0, rated: 0 },
-      invites: { sent: 0, accepted: 0, declined: 0, expired: 0, waiting: 0, median_hours: null },
+      names_flow: { swiped: 0, liked: 0, matched: 0, rated: 0 },
+      accounts: [],
+      invites: { sent: 0, accepted: 0, matched: 0, rated: 0, declined: 0, expired: 0, waiting: 0, median_hours: null },
       loved: [], passed: [], clock: [], cohorts: [],
     };
   const joined = metrics.joined.now;
+  const swipes = Math.round(metrics.swipes.now * 0.7); // both people swipe some of the same names
   const of = (part: number) => Math.round(joined * part);
   return {
     ...base,
     journey: { joined, set_up: of(0.9), swiped: of(0.84), paired: of(0.64), matched: of(0.57), rated: of(0.36) },
-    invites: { sent: 44, accepted: 29, declined: 2, expired: 5, waiting: 8, median_hours: 5.4 },
+    names_flow: { swiped: swipes, liked: Math.round(swipes * 0.38), matched: metrics.matches.now, rated: metrics.ratings.now },
+    accounts: NAMES.map((name, i) => ({ name, joined: iso(i * 3) })),
+    invites: { sent: 44, accepted: 29, matched: 24, rated: 13, declined: 2, expired: 5, waiting: 8, median_hours: 5.4 },
     loved: [
       { name: "Rowan", gender: "u", people: 31, likes: 25 }, { name: "Edith", gender: "f", people: 27, likes: 21 }, { name: "Persephone", gender: "f", people: 12, likes: 9 },
       { name: "Rhys", gender: "m", people: 22, likes: 15 }, { name: "Saoirse", gender: "f", people: 34, likes: 21 }, { name: "Hamish", gender: "m", people: 19, likes: 11 },

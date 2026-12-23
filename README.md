@@ -105,10 +105,10 @@ syllables they have. After editing it, run `npm run ingest -- --short-forms-only
 
 ### 4. Analytics (optional)
 
-`/analytics` shows how the app is used: active people, swipes, matches, how far new members get, invites, and the
-best-loved names. Only one person can open it. Set `OWNER_EMAIL` to the Google address you sign in with, in `.env.local`
+`/analytics` shows how the app is used: active people, swipes, matches, funnels for people, invites and names, the
+best-loved names, and who has an account. Only one person can open it. Set `OWNER_EMAIL` to the Google address you sign in with, in `.env.local`
 and wherever the app is hosted. Everyone else gets a 404. The page is worked out from data the app already keeps, and
-shows totals only, never one person's swipes.
+shows totals and account names, never one person's swipes.
 
 ### 5. Run
 
