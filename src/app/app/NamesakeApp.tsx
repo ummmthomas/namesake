@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { setVoicePref } from "@/lib/speech";
-import { filterSummary, sameFilters } from "@/lib/filters";
+import { DEFAULT_PREFS, filterSummary, sameFilters } from "@/lib/filters";
 import { firstName, type Geo, type NameCard, type Gender, type PairView, type Person, type Popularity, type Prefs, type Rec } from "@/lib/types";
 import { UICtx } from "./Card";
 import MatchMoment from "./MatchMoment";
@@ -53,7 +53,6 @@ const mergeDeck = (queue: NameCard[], rows: NameCard[]) => {
   const at = lead > 0 ? lead : queue.length;
   return [...queue.slice(0, at), ...fresh.filter((r) => r.rec), ...queue.slice(at), ...fresh.filter((r) => !r.rec)];
 };
-const DEFAULT_PREFS: Prefs = { genders: ["f", "m", "u"], include_curated: true, origins: null, geos: null, max_rank: 500, year_from: 1995, shortens: null, final_min: 4 };
 
 export default function NamesakeApp({
   me,

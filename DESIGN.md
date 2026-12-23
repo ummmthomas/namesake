@@ -26,6 +26,7 @@ Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, 
 - **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match",
   whether it happens live or was waiting when someone came back.
 - **Big stars** (`app/BigStars.tsx`). How a name is rated, in the Rate tab and on "It's a match". One tap rates it and moves on.
+- **Filter fields** (`components/FilterFields.tsx`). One control per filter, the same in onboarding, a question at a time, and in the filter sheet.
 - **Clouds** (`components/Clouds.tsx`). Behind the app and onboarding. Settings is plain sky.
 - **You are peach, your partner is lilac**, wherever avatars show initials.
 

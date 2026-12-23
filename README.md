@@ -12,6 +12,8 @@ most make the final shortlist.
   partner and one with your sister. Every pair has its own swipes, matches and ratings.
 - **Private swipes.** Your partner never sees your swipes, only the names you've both liked.
   Matches and ratings sync live.
+- **Filters from the start.** Once your pair is set up, onboarding asks what kind of names you like, one
+  question at a time. Skip any or all of them, and change them later from the bar above the names.
 - **Shared filters.** You can see each other's filters, and copy them in one tap, so you're both swiping the same names.
 - **Thousands of names.** There's the hand-picked British & Irish collection, with
   pronunciations and meanings, plus every name that has ranked in the top 1000 since 1995 in

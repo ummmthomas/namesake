@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { firstName } from "@/lib/types";
+import { firstName, type Geo } from "@/lib/types";
+import { DEFAULT_PREFS, type Filters } from "@/lib/filters";
 import Avatar from "@/components/Avatar";
 import PartnerPicker, { type Picked } from "@/components/PartnerPicker";
 import InviteShare from "@/components/InviteShare";
@@ -11,9 +12,10 @@ import { haptic } from "@/lib/haptics";
 import Blanket from "@/components/Blanket";
 import { Screen } from "@/components/Nursery";
 import Sky from "@/components/Sky";
+import FilterSteps from "./FilterSteps";
 
-type Step = "welcome" | "link" | "invite" | "name" | "share";
-const STEP_INDEX: Record<Step, number> = { welcome: 0, link: 0, invite: 1, name: 2, share: 3 };
+type Step = "welcome" | "link" | "invite" | "name" | "share" | "filters";
+const STEP_INDEX: Record<Exclude<Step, "filters">, number> = { welcome: 0, link: 0, invite: 1, name: 2, share: 3 };
 interface Invite {
   token: string;
   inviter_name: string | null;
@@ -23,6 +25,7 @@ interface Invite {
 /** Stands in for the database and page changes in the local preview at /preview. */
 export interface Rehearsal {
   rpc: (fn: string, args: object) => Promise<{ data: unknown; error: { message: string } | null }>;
+  save: (f: Filters) => Promise<{ error: { message: string } | null }>;
   leave: (href: string) => void;
 }
 
@@ -30,12 +33,20 @@ export default function Onboarding({
   me,
   invites,
   startStep,
+  joined,
+  prefs = DEFAULT_PREFS,
+  geos,
   hasPairs,
   rehearsal,
 }: {
-  me: { name: string; avatar: string | null };
+  me: { id: string; name: string; avatar: string | null };
   invites: Invite[];
   startStep: Step;
+  /** The pair they just accepted an invite to, when starting at "filters". */
+  joined?: { pairId: string; partner: string | null };
+  /** Their filters for that pair so far. */
+  prefs?: Filters;
+  geos: Geo[];
   hasPairs: boolean;
   rehearsal?: Rehearsal;
 }) {
@@ -51,6 +62,8 @@ export default function Onboarding({
   const [partner, setPartner] = useState<Picked | null>(null);
   const [pairName, setPairName] = useState("");
   const [token, setToken] = useState("");
+  const [pairId, setPairId] = useState(joined?.pairId ?? "");
+  const [joinedWith, setJoinedWith] = useState(joined?.partner ?? null); // set once they've accepted an invite
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [linkInput, setLinkInput] = useState("");
@@ -65,16 +78,15 @@ export default function Onboarding({
     setStep(next);
   }
 
-  async function accept(t: string) {
+  async function accept({ token: t, inviter_name }: Invite) {
     setBusy(true);
     setErr("");
-    const { error } = await rpc("accept_invite", { p_token: t });
-    if (error) {
-      setErr(error.message);
-      setBusy(false);
-      return;
-    }
-    leave("/app?matched=1");
+    const { data, error } = await rpc("accept_invite", { p_token: t });
+    setBusy(false);
+    if (error) return setErr(error.message);
+    setPairId(data as string);
+    setJoinedWith(inviter_name ?? "Someone");
+    go("filters");
   }
 
   async function decline(t: string) {
@@ -86,16 +98,17 @@ export default function Onboarding({
     if (!partner) return;
     setBusy(true);
     setErr("");
-    const { data: pairId, error } = await rpc("create_pair", { p_name: pairName.trim() || null });
+    const { data: made, error } = await rpc("create_pair", { p_name: pairName.trim() || null });
     if (error) {
       setErr(error.message);
       setBusy(false);
       return;
     }
-    const { data: t, error: e2 } = await rpc("create_invite", { p_pair: pairId, p_email: partner.email || null, p_name: partner.name });
+    const { data: t, error: e2 } = await rpc("create_invite", { p_pair: made, p_email: partner.email || null, p_name: partner.name });
     setBusy(false);
     if (e2) return setErr(e2.message);
     setToken(t as string);
+    setPairId(made as string);
     go("share");
   }
 
@@ -108,6 +121,19 @@ export default function Onboarding({
   const inviteId = linkInput.match(/invite\/([\w-]+)/)?.[1];
   const openInvite = () => inviteId && leave(`/invite/${inviteId}`);
   const them = firstName(partner?.name);
+
+  if (step === "filters")
+    return (
+      <FilterSteps
+        me={me.name}
+        partner={joinedWith ?? partner?.name}
+        initial={prefs}
+        geos={geos}
+        onSave={rehearsal?.save ?? (async (f) => supabaseBrowser().from("member_prefs").upsert({ pair_id: pairId, user_id: me.id, ...f }))}
+        onDone={() => leave(joinedWith ? "/app?matched=1" : "/app")}
+        onBack={token ? () => go("share", "back") : undefined}
+      />
+    );
 
   return (
     <div className={`ob${typing ? " typing" : ""}`}>
@@ -152,7 +178,7 @@ export default function Onboarding({
                   <button className="btn ghost" disabled={busy} onClick={() => decline(i.token)}>
                     Not now
                   </button>
-                  <button className="btn" disabled={busy} onClick={() => accept(i.token)}>
+                  <button className="btn" disabled={busy} onClick={() => accept(i)}>
                     {busy ? "Pairing you up…" : "Pair up"}
                   </button>
                 </div>
@@ -229,15 +255,15 @@ export default function Onboarding({
             foot={
               <button
                 className="btn ghost block"
-                onClick={() => leave("/app")}
+                onClick={() => go("filters")}
               >
-                Start swiping
+                Choose my filters
               </button>
             }
           >
             <p>
               You&apos;ll be paired once they open it and sign in with Google.
-              {partner.email ? ` It will also be waiting if they sign in as ${partner.email}.` : ""} You can start now, and your likes will be saved.
+              {partner.email ? ` It will also be waiting if they sign in as ${partner.email}.` : ""} You can start without them, and your likes will be saved.
             </p>
             <InviteShare token={token} inviteeName={partner.name} inviteeEmail={partner.email} myName={me.name} />
           </Screen>

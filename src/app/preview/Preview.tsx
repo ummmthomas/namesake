@@ -21,13 +21,14 @@ const app = (sb: typeof full) => <NamesakeApp me={ME} pairs={[PAIR]} activeId={P
 const SAM = { token: "sample", inviter_name: "Sam Sample", inviter_avatar: null };
 const invite = (status: string) => ({ ...SAM, invitee_name: "Alex", status });
 
-type Key = "home" | "login" | "loginError" | "welcome" | "invited" | "invite" | "inviteIn" | "used" | "declined" | "expired" | "missing" | "app" | "appEmpty" | "appBack" | "appBackOne" | "appLoading" | "settings" | "analytics" | "analyticsEmpty" | "analyticsProblem" | "end";
+type Key = "home" | "login" | "loginError" | "welcome" | "invited" | "filters" | "invite" | "inviteIn" | "used" | "declined" | "expired" | "missing" | "app" | "appEmpty" | "appBack" | "appBackOne" | "appLoading" | "settings" | "analytics" | "analyticsEmpty" | "analyticsProblem" | "end";
 const LABELS: Record<Key, string> = {
   home: "Home",
   login: "Sign in",
   loginError: "Sign in: error",
   welcome: "Onboarding",
   invited: "Onboarding: invited",
+  filters: "Onboarding: filters",
   invite: "Invite: signed out",
   inviteIn: "Invite: signed in",
   used: "Invite: used",
@@ -60,6 +61,10 @@ export default function Preview() {
       await new Promise((r) => setTimeout(r, 500));
       return { data: "sample", error: null };
     },
+    save: async () => {
+      await new Promise((r) => setTimeout(r, 500));
+      return { error: null };
+    },
     leave: (href) => show(href.startsWith("/invite/") ? "inviteIn" : "end"),
   };
 
@@ -82,10 +87,11 @@ export default function Preview() {
     home: () => still(<HomeScreen />, "welcome"),
     login: () => still(<LoginScreen next="/app" />, "welcome"),
     loginError: () => still(<LoginScreen next="/app" error="access_denied" />, "welcome"),
-    welcome: () => <Onboarding me={ME} invites={[]} startStep="welcome" hasPairs={false} rehearsal={rehearsal} />,
-    invited: () => <Onboarding me={ME} invites={[SAM]} startStep="welcome" hasPairs={false} rehearsal={rehearsal} />,
+    welcome: () => <Onboarding geos={GEOS} me={ME} invites={[]} startStep="welcome" hasPairs={false} rehearsal={rehearsal} />,
+    filters: () => <Onboarding geos={GEOS} me={ME} invites={[]} startStep="filters" joined={{ pairId: PAIR.id, partner: "Sam Sample" }} hasPairs rehearsal={rehearsal} />,
+    invited: () => <Onboarding geos={GEOS} me={ME} invites={[SAM]} startStep="welcome" hasPairs={false} rehearsal={rehearsal} />,
     invite: () => still(<InviteScreen inv={invite("open")} token="sample" signedIn={false} />, "inviteIn"),
-    inviteIn: () => still(<InviteScreen inv={invite("open")} token="sample" signedIn />, "end"),
+    inviteIn: () => still(<InviteScreen inv={invite("open")} token="sample" signedIn />, "filters"),
     used: () => still(<InviteScreen inv={invite("accepted")} token="sample" signedIn={false} />, "home"),
     declined: () => still(<InviteScreen inv={invite("declined")} token="sample" signedIn={false} />, "home"),
     expired: () => still(<InviteScreen inv={invite("expired")} token="sample" signedIn={false} />, "home"),
