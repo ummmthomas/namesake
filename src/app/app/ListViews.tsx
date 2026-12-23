@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { G, firstName, type NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
 import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
+import { Bone, CardSkeleton, RowsSkeleton } from "@/components/Skeleton";
 import { CardFace, SpeakButton, byRelevance, popLine, useRecommender, useUI } from "./Card";
 
 export type Ratings = Record<string, { me?: number; partner?: number }>;
@@ -147,6 +148,7 @@ function SwipeRow({ children, label, onRemove }: { children: ReactNode; label: s
 
 // ---------------------------------------------------------------- matches + my likes
 export function MatchesView({
+  loading,
   matches,
   likes,
   ratings,
@@ -155,6 +157,7 @@ export function MatchesView({
   onUnlike,
   go,
 }: {
+  loading: boolean;
   matches: NameCard[];
   likes: NameCard[];
   ratings: Ratings;
@@ -194,13 +197,13 @@ export function MatchesView({
       </header>
       <div className="seg" role="tablist">
         <button role="tab" aria-selected={mode === "matches"} className={mode === "matches" ? "on" : ""} onClick={() => setMode("matches")}>
-          Matches <span className="n">{matches.length}</span>
+          Matches {!loading && <span className="n">{matches.length}</span>}
         </button>
         <button role="tab" aria-selected={mode === "likes"} className={mode === "likes" ? "on" : ""} onClick={() => setMode("likes")}>
-          My likes <span className="n">{likes.length}</span>
+          My likes {!loading && <span className="n">{likes.length}</span>}
         </button>
       </div>
-      {base.length > 4 && (
+      {!loading && base.length > 4 && (
         <div className="chiprow">
           {(["all", "f", "m", "u"] as const)
             .filter((k) => k === "all" || base.some((n) => n.gender === k))
@@ -211,7 +214,9 @@ export function MatchesView({
             ))}
         </div>
       )}
-      {!items.length ? (
+      {loading ? (
+        <RowsSkeleton />
+      ) : !items.length ? (
         mode === "matches" ? (
           hasPartner ? (
             <Empty title="No matches yet" text={`When you and ${partnerName} both swipe right on a name, it lands here.`} action={["Keep swiping", () => go("swipe")]} />
@@ -254,12 +259,14 @@ export function MatchesView({
 
 // ---------------------------------------------------------------- rate (showdown)
 export function RateView({
+  loading,
   matches,
   ratings,
   partnerName,
   onRate,
   go,
 }: {
+  loading: boolean;
   matches: NameCard[];
   ratings: Ratings;
   partnerName: string;
@@ -353,7 +360,9 @@ export function RateView({
       {deckMode ? (
         <>
           <div className="deck">
-            {!matches.length ? (
+            {loading ? (
+              <CardSkeleton />
+            ) : !matches.length ? (
               <Empty title="Nothing to rate yet" text="Names you both swipe right on show up here for the showdown." action={["Start swiping", () => go("swipe")]} />
             ) : !q.length ? (
               <Empty
@@ -378,7 +387,14 @@ export function RateView({
                 .reverse()
             )}
           </div>
-          {!!q.length && (
+          {loading && (
+            <div className="bigstars" style={{ flex: "none", paddingBottom: 54 }} aria-hidden>
+              {[1, 2, 3, 4, 5].map((k) => (
+                <Bone key={k} h="auto" r="50%" style={{ flex: 1, aspectRatio: 1, maxWidth: 58 }} />
+              ))}
+            </div>
+          )}
+          {!loading && !!q.length && (
             <div style={{ flex: "none" }}>
               <div className="bigstars" role="group" aria-label="Your rating" onPointerLeave={() => !busy.current && setHover(0)}>
                 {[1, 2, 3, 4, 5].map((k) => (
@@ -456,6 +472,7 @@ export function finalNames(matches: NameCard[], ratings: Ratings, min: number) {
 }
 
 export function FinalView({
+  loading,
   matches,
   ratings,
   min,
@@ -463,6 +480,7 @@ export function FinalView({
   onMin,
   go,
 }: {
+  loading: boolean;
   matches: NameCard[];
   ratings: Ratings;
   min: number;
@@ -493,7 +511,9 @@ export function FinalView({
           </button>
         ))}
       </div>
-      {!items.length ? (
+      {loading ? (
+        <RowsSkeleton />
+      ) : !items.length ? (
         <Empty
           title="Nothing here yet"
           text={

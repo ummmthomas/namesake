@@ -74,6 +74,11 @@ button, a, .cell, .chip { -webkit-user-select: none; user-select: none; -webkit-
 .err { color: var(--danger); font-size: 15px; margin: 8px 0 0 }
 .tip { font-size: 13px; color: var(--muted); line-height: 1.4; margin: 8px 0 0 }
 
+/* loading placeholders: see Skeleton.tsx. A tint of the ink, so they show on every background. */
+.bone { display: block; flex: none; max-width: 100%; background: color-mix(in srgb, var(--ink) 11%, transparent); animation: bone 1.1s ease-in-out infinite alternate }
+@keyframes bone { to { opacity: .45 } }
+.waiting .drift i { animation-play-state: paused } /* the real clouds set off from here */
+
 /* ------------------------------------------------------------------ app shell */
 .app {
   position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);

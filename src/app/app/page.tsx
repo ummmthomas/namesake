@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Loading from "@/components/Loading";
+import { AppSkeleton } from "@/components/Skeleton";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { loadPairs } from "@/lib/pairs";
@@ -38,7 +38,7 @@ async function AppPage({ searchParams }: PageProps<"/app">) {
 
 export default function Page(props: PageProps<"/app">) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<AppSkeleton />}>
       <AppPage {...props} />
     </Suspense>
   );

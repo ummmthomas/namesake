@@ -4,6 +4,7 @@ import { G, firstName, type Geo, type NameCard, type Person, type Popularity } f
 import { speakName, stopSpeaking } from "@/lib/speech";
 import { SpeakerIcon } from "@/components/icons";
 import Avatar from "@/components/Avatar";
+import { Bone } from "@/components/Skeleton";
 
 // ---------------------------------------------------------------- shared UI context
 interface Ctx {
@@ -177,7 +178,18 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
           </>
         )}
         <dt>Popular</dt>
-        <dd>{pop.length ? <PopRows pop={pop} color={g.c} /> : <span className="muted">Not in the top charts since 1995. A rare find!</span>}</dd>
+        <dd>
+          {pop.length ? (
+            <PopRows pop={pop} color={g.c} />
+          ) : n.popularityIs === "loading" ? (
+            <div className="pop" role="status" aria-label="Loading popularity">
+              <Bone w="65%" />
+              <Bone w="50%" />
+            </div>
+          ) : (
+            <span className="muted">{n.popularityIs === "failed" ? "Couldn\u2019t load this just now." : "Not in the top charts since 1995. A rare find!"}</span>
+          )}
+        </dd>
       </dl>
       {extra}
     </>
