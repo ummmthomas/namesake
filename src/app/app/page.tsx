@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { AppSkeleton } from "@/components/Skeleton";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { loadPairs } from "@/lib/pairs";
+import { homeGeo } from "@/lib/home-geo";
 import type { Geo } from "@/lib/types";
 import NamesakeApp from "./NamesakeApp";
 
@@ -23,6 +25,10 @@ async function AppPage({ searchParams }: PageProps<"/app">) {
   const wanted = typeof sp.pair === "string" ? sp.pair : profile?.active_pair_id;
   const active = pairs.find((p) => p.id === wanted) ?? pairs[0];
 
+  // Vercel adds where the visitor is to every request
+  const at = await headers();
+  const home = homeGeo(at.get("x-vercel-ip-country"), at.get("x-vercel-ip-country-region"), (geos ?? []) as Geo[]);
+
   return (
     <NamesakeApp
       key={active.id}
@@ -30,6 +36,7 @@ async function AppPage({ searchParams }: PageProps<"/app">) {
       pairs={pairs}
       activeId={active.id}
       geos={(geos ?? []) as Geo[]}
+      home={home}
       origins={ORIGINS}
       justPaired={sp.matched === "1"}
     />

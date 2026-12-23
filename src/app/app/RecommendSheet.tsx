@@ -7,7 +7,7 @@ import type { Lookup } from "../api/lookup/route";
 import Sheet from "@/components/Sheet";
 import { CheckIcon } from "@/components/icons";
 import { LookupSkeleton, PicksSkeleton } from "@/components/Skeleton";
-import { SpeakButton, byRelevance, popLine, useUI } from "./Card";
+import { SpeakButton, localPop, notCharted, popLine, useUI } from "./Card";
 
 interface Form {
   gender: Gender | null;
@@ -43,7 +43,7 @@ export default function RecommendSheet({
   onChanged: (added: string[], removed?: string) => Promise<void>;
 }) {
   const sb = supabaseBrowser();
-  const { geos, meId, toast } = useUI();
+  const { geos, home, meId, toast } = useUI();
   const [tab, setTab] = useState<"new" | "saved">("new");
   const [name, setName] = useState("");
   const [found, setFound] = useState<Lookup | null>(null);
@@ -135,7 +135,8 @@ export default function RecommendSheet({
     setPicks((l) => l.filter((x) => x.name_id !== p.name_id));
   };
 
-  const pop = byRelevance(found?.known?.popularity ?? [], geos).slice(0, 3);
+  const charted = found?.known?.popularity ?? [];
+  const pop = localPop(charted, geos, home);
   const preview: NameCard | null = found && {
     ...(found.known ?? { id: "", curated: false, say: null, best_rank: null, geos: null, short_forms: null, popularity: [] }),
     name: found.name, gender: f.gender ?? "u", origin: f.origin || null, pron: f.pron || null, meaning: f.meaning || null, rec: { by: null, note: null },
@@ -238,7 +239,7 @@ export default function RecommendSheet({
               </p>
               <h3>Popularity</h3>
               <div className="facts">
-                {pop.length ? pop.map((p) => <div key={p.geo}>{popLine(p, geos)}</div>) : <span className="muted">Not in the top charts since 1995. A rare find!</span>}
+                {pop.length ? pop.map((p) => <div key={p.geo}>{popLine(p, geos)}</div>) : <span className="muted">{notCharted(geos, charted.length ? home : undefined)}</span>}
               </div>
               <h3>Gender</h3>
               <div className="wrap">
