@@ -159,14 +159,24 @@ main.view.scroller > * { flex-shrink: 0 }
 .pop .row { display: flex; align-items: center; gap: 8px; font-size: 14px }
 .pop .row b { font-weight: 700; font-variant-numeric: tabular-nums }
 .pop .row .muted { font-weight: 400 }
+.pop .row small { display: block; color: var(--muted); font-size: 13px; font-weight: 400 }
 .spark { flex: none; margin-left: auto }
 /* short cards (small phones, or Safari's toolbars showing): drop repeats before anything collides */
+@container card (max-height: 620px) {
+  .rec ~ .meta .pop .row:nth-child(n+3) { display: none }
+}
+@container card (max-height: 500px) {
+  .pop .row:nth-child(n+3) { display: none }
+  .rec ~ .meta .pop .row:nth-child(n+2) { display: none }
+  .rec ~ .meta .origin, .rec ~ .meta .short { display: none }
+  .rec q { -webkit-line-clamp: 2 }
+}
 @container card (max-height: 400px) {
   .name { font-size: min(44px, calc(100cqw / (var(--len, 1) * .58))); margin-bottom: 8px }
   .cbody { padding: 6px 0 }
   .meta { padding-top: 10px; gap: 5px 12px; font-size: 14px }
   .meta .origin, .meta .short { display: none } /* origin is already shown as a pill */
-  .pop .row:nth-child(n+3) { display: none }
+  .pop .spark { display: none } /* the words need the width */
 }
 @container card (max-height: 400px) {
   .rec { padding-top: 10px; padding-bottom: 8px; margin-bottom: 10px }

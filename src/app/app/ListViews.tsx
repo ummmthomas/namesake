@@ -3,21 +3,21 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { G, firstName, type NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
 import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
-import { CardFace, SpeakButton, popLine, useRecommender, useUI } from "./Card";
+import { CardFace, SpeakButton, byRelevance, popLine, useRecommender, useUI } from "./Card";
 
 export type Ratings = Record<string, { me?: number; partner?: number }>;
 
 const stars = (r = 0) => "★".repeat(r);
 
 function sub(n: NameCard, geos: ReturnType<typeof useUI>["geos"]) {
-  const best = [...(n.popularity ?? [])].sort((a, b) => a.best - b.best)[0];
+  const top = byRelevance(n.popularity ?? [], geos)[0];
   const facts = [n.origin, n.meaning && `“${n.meaning}”`].filter(Boolean).join(", ");
   return (
     <>
       {n.pron && <b>/{n.pron}/ </b>}
       <span style={{ color: G[n.gender].c }}>{G[n.gender].label}</span>
       {facts && <>, {facts}</>}
-      {best && <div>{popLine(best, geos)}</div>}
+      {top && <div>{popLine(top, geos)}</div>}
       <RecLine n={n} />
     </>
   );

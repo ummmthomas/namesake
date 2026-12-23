@@ -6,6 +6,7 @@
    npm run ingest -- --file sc=./scotland.csv --only sc
    npm run ingest -- --dry-run             # parse and report, write nothing
    npm run ingest -- --curated-only
+   npm run ingest -- --geos-only           # refresh each country's label, flag and years, touch nothing else
    npm run ingest -- --short-forms-only    # re-judge which names shorten, touch nothing else
 
  Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (in .env.local).
@@ -114,6 +115,23 @@ async function shortFormsOnly(shorten: Awaited<ReturnType<typeof loadShortForms>
   console.log("done");
 }
 
+/**
+ * Saves each country's label, flag and years. The years are read back from the stats in the
+ * database, for every country, so loading one on its own can't blank the others.
+ */
+async function saveGeos(db: ReturnType<typeof connect>, loaded: string[] = []) {
+  await must(db.from("geos").upsert(SOURCES.map((s) => s.geo)));
+  await Promise.all(
+    SOURCES.map(async ({ geo: { code } }) => {
+      const edge = async (ascending: boolean) =>
+        ((await must(db.from("name_stats").select("year").eq("geo", code).order("year", { ascending }).limit(1))).data?.[0]?.year as number | undefined) ?? null;
+      const [first_year, last_year] = await Promise.all([edge(true), edge(false)]);
+      await must(db.from("geos").update({ first_year, last_year, ...(loaded.includes(code) ? { updated_at: new Date().toISOString() } : {}) }).eq("code", code));
+      console.log(`${code}: ${first_year ? `${first_year}–${last_year}` : "no data loaded"}`);
+    })
+  );
+}
+
 function connect() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local");
@@ -124,6 +142,7 @@ async function main() {
   await loadEnv();
   const shorten = await loadShortForms();
   if (flag("short-forms-only")) return shortFormsOnly(shorten);
+  if (flag("geos-only")) return saveGeos(connect());
   const names = new Map<string, NameRow>();
   for (const c of await curated()) names.set(c.id, c);
   console.log(`curated: ${names.size} names`);
@@ -192,11 +211,8 @@ async function main() {
 
   const db = connect();
 
-  const geoRows = SOURCES.map((s) => {
-    const done = geosDone.find((g) => g.code === s.geo.code);
-    return { ...s.geo, ...(done ? { first_year: done.first, last_year: done.last, updated_at: new Date().toISOString() } : {}) };
-  });
-  await must(db.from("geos").upsert(geoRows));
+  // name_stats rows point at a geo, so any new one has to exist first
+  await must(db.from("geos").upsert(SOURCES.map((s) => s.geo)));
 
   // best_rank / geos are recomputed in SQL from every geo's stats, so a partial run can't clobber them
   const nameRows = [...names.values()].map(({ id, name, gender, origin, pron, meaning, say, curated, retired }) => ({ id, name, gender, origin, pron, meaning, say, curated, retired, ...shorten(name, pron) }));
@@ -216,6 +232,7 @@ async function main() {
     console.log();
   }
   await must(db.rpc("refresh_name_summary"));
+  await saveGeos(db, geosDone.map((g) => g.code));
   console.log("done");
 }
 

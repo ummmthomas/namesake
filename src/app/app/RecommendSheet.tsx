@@ -6,7 +6,7 @@ import { haptic } from "@/lib/haptics";
 import type { Lookup } from "../api/lookup/route";
 import Sheet from "@/components/Sheet";
 import { CheckIcon } from "@/components/icons";
-import { SpeakButton, popLine, useUI } from "./Card";
+import { SpeakButton, byRelevance, popLine, useUI } from "./Card";
 
 interface Form {
   gender: Gender | null;
@@ -132,7 +132,7 @@ export default function RecommendSheet({
     setPicks((l) => l.filter((x) => x.name_id !== p.name_id));
   };
 
-  const pop = [...(found?.known?.popularity ?? [])].sort((a, b) => a.best - b.best).slice(0, 3);
+  const pop = byRelevance(found?.known?.popularity ?? [], geos).slice(0, 3);
   const preview: NameCard | null = found && {
     ...(found.known ?? { id: "", curated: false, say: null, best_rank: null, geos: null, short_forms: null, popularity: [] }),
     name: found.name, gender: f.gender ?? "u", origin: f.origin || null, pron: f.pron || null, meaning: f.meaning || null, rec: { by: null, note: null },

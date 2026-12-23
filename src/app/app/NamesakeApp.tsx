@@ -118,17 +118,24 @@ export default function NamesakeApp({
       fetching.current = true;
       const pid = pairRef.current;
       const { data, error } = await sb.rpc("get_deck", { p_pair: pid, p_limit: 30, p_exclude: reset ? [] : current.map((n) => n.id) });
+      const dealt = (data ?? []) as DeckRow[];
+      // The deck's own popularity only covers the places and years in the filters. Filters choose which
+      // names come up; the facts on a card shouldn't change with them, so use the full record.
+      const full = new Map((await withPopularity(dealt)).map((n) => [n.id, n.popularity]));
       fetching.current = false;
       if (pid !== pairRef.current) return;
       setLoadingDeck(false);
       if (error) return toast("Couldn't load names. Check your connection.");
-      const rows = (data ?? []) as DeckRow[];
+      const rows = dealt.map((n) => ({
+        ...n,
+        popularity: full.get(n.id)?.length ? full.get(n.id)!.map((p) => ({ ...p, trend: n.popularity.find((x) => x.geo === p.geo)?.trend })) : n.popularity,
+      }));
       setRemaining(rows[0]?.remaining != null ? Number(rows[0].remaining) + (reset ? 0 : current.length) : reset ? 0 : current.length);
       setQueue((q) => {
         return mergeDeck(reset ? [] : q, rows);
       });
     },
-    [sb, toast]
+    [sb, toast, withPopularity]
   );
 
   const loadPair = useCallback(async () => {

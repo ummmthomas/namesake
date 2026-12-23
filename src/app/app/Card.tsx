@@ -61,21 +61,37 @@ export function Sparkline({ trend, color }: { trend: [number, number][]; color: 
   );
 }
 
-export function popLine(p: Popularity, geos: Record<string, Geo>) {
+/** Whether a name is still in a place's charts. Charts end in different years, so this is relative to each one's latest. */
+const isCurrent = (p: Popularity, geos: Record<string, Geo>) => p.latest_year >= (geos[p.geo]?.last_year ?? p.latest_year);
+
+/** Places a name charts now, then ones it used to; nearest to home first in each (England & Wales, Ireland, US…). */
+export const byRelevance = (pop: Popularity[], geos: Record<string, Geo>) =>
+  [...pop].sort((a, b) => Number(isCurrent(b, geos)) - Number(isCurrent(a, geos)) || (geos[a.geo]?.sort ?? 99) - (geos[b.geo]?.sort ?? 99));
+
+/** Today's rank first, with the peak for context. */
+function popParts(p: Popularity, geos: Record<string, Geo>) {
   const g = geos[p.geo];
-  return `${g?.flag ?? ""} #${p.best} in ${g?.label ?? p.geo} (${p.best_year})`.trim();
+  const place = g?.label ?? p.geo;
+  if (!isCurrent(p, geos)) return { flag: g?.flag ?? "", rank: null, place, when: `Peaked at #${p.best} in ${p.best_year}` };
+  return { flag: g?.flag ?? "", rank: p.latest, place, when: p.best < p.latest ? `${p.latest_year}, peak #${p.best} in ${p.best_year}` : `${p.latest_year}, its highest yet` };
+}
+
+export function popLine(p: Popularity, geos: Record<string, Geo>) {
+  const { flag, rank, place, when } = popParts(p, geos);
+  return `${flag} ${rank ? `#${rank} in ${place} (${when})` : `Out of the charts in ${place}. ${when}`}`.trim();
 }
 
 function PopRows({ pop, color, max = 3 }: { pop: Popularity[]; color: string; max?: number }) {
   const { geos } = useUI();
-  const rows = [...pop].sort((a, b) => a.best - b.best).slice(0, max);
+  const rows = byRelevance(pop, geos).slice(0, max).map((p) => ({ ...p, ...popParts(p, geos) }));
   return (
     <div className="pop">
       {rows.map((p) => (
         <div className="row" key={p.geo}>
-          <span>{geos[p.geo]?.flag}</span>
+          <span>{p.flag}</span>
           <span>
-            <b>#{p.best}</b> <span className="muted">in {geos[p.geo]?.label ?? p.geo}, {p.best_year}</span>
+            {p.rank ? <b>#{p.rank}</b> : "Not charting"} in {p.place}
+            <small>{p.when}</small>
           </span>
           {p.trend && <Sparkline trend={p.trend} color={color} />}
         </div>
@@ -113,6 +129,7 @@ function RecBanner({ n }: { n: NameCard }) {
 export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
   const g = G[n.gender];
   const pop = n.popularity ?? [];
+  const { geos } = useUI();
   return (
     <>
       <div className="tint" style={{ background: `linear-gradient(${g.bg},transparent)` }} />
@@ -127,7 +144,7 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
           {g.label}
         </span>
         {n.origin && <span className="pill">{n.origin}</span>}
-        {!n.origin && n.best_rank && n.best_rank <= 100 && <span className="pill">Top 100</span>}
+        {!n.origin && pop.some((p) => isCurrent(p, geos) && p.latest <= 100) && <span className="pill">Top 100</span>}
       </div>
       <div className="cbody">
         <h1 className="name" style={{ "--len": n.name.length } as CSSProperties}>{n.name}</h1>

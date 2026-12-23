@@ -74,7 +74,7 @@ npm run ingest                   # load the curated list + all sources into Supa
 | `au-qld` Queensland | data.qld.gov.au top 100, per year | CKAN API lists the yearly CSVs |
 
 - Options: `--only ew,ie`, `--from 1995`, `--top 1000`, `--file <geo>=<path>`, `--curated-only`,
-  `--short-forms-only`.
+  `--short-forms-only`, `--geos-only`.
 - Downloads are cached in `data/raw/` for a week.
 - Publishers rename files with each edition. When a URL 404s, update it in
   `scripts/ingest/sources.ts`, or download the file yourself and pass `--file`.
