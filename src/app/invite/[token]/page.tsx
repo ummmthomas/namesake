@@ -6,6 +6,7 @@ import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import GoogleButton from "@/components/GoogleButton";
 import AcceptInvite from "./AcceptInvite";
+import Brand from "@/components/Brand";
 
 async function InvitePage({ params }: PageProps<"/invite/[token]">) {
   const { token } = await params;
@@ -16,42 +17,53 @@ async function InvitePage({ params }: PageProps<"/invite/[token]">) {
   const who = inv?.inviter_name ?? "Someone";
   return (
     <div className="page">
-      <div className="brand">Name<span>sake</span></div>
-      <div className="hero">
-        {!inv ? (
-          <>
+      <Brand href="/" />
+      {!inv ? (
+        <>
+          <div className="hero">
             <h1>Invite not found</h1>
             <p>This link doesn&apos;t match an invite. Ask whoever sent it for a new one.</p>
-            <Link className="btn" href="/">Go to Namesake</Link>
-          </>
-        ) : inv.status !== "open" ? (
-          <>
+          </div>
+          <div className="bottomcta">
+            <Link className="btn block" href="/">
+              Go to Namesake
+            </Link>
+          </div>
+        </>
+      ) : inv.status !== "open" ? (
+        <>
+          <div className="hero">
             <h1>This invite has {inv.status === "accepted" ? "already been used" : inv.status === "declined" ? "been declined" : "expired"}</h1>
             <p>Ask {firstName(who)} to send you a new one from Settings in Namesake.</p>
-            <Link className="btn" href={user ? "/app" : "/"}>Go to Namesake</Link>
-          </>
-        ) : (
-          <>
+          </div>
+          <div className="bottomcta">
+            <Link className="btn block" href={user ? "/app" : "/"}>
+              Go to Namesake
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="hero">
             <Avatar name={who} url={inv.inviter_avatar} size="lg" />
             <h1>
               {inv.invitee_name ? `${firstName(inv.invitee_name)}, ` : ""}
-              {firstName(who)} wants to pick a baby name <em>with you</em>.
+              {firstName(who)} wants to pick a baby name with you.
             </h1>
-            <p>
-              You&apos;ll each swipe through names on your own phone. When you both swipe right on the same one,
-              it&apos;s a match.
-            </p>
+            <p>You&apos;ll each swipe through names on your own phone. When you both swipe right on the same one, it&apos;s a match.</p>
+          </div>
+          <div className="bottomcta">
             {user ? (
               <AcceptInvite token={token} inviterName={who} />
             ) : (
               <>
                 <GoogleButton next={`/invite/${token}`} label="Sign in with Google to accept" />
-                <p className="tip">We&apos;ll bring you straight back here once you&apos;ve signed in.</p>
+                <p className="tip">You&apos;ll come straight back here once you&apos;ve signed in.</p>
               </>
             )}
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
