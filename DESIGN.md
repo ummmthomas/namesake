@@ -23,7 +23,9 @@ Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, 
 - **Hem** (`.hem`). A running stitch inside a name card, in its gender colour. Only name cards have one, so they stay the thing to look at.
 - **Felt** (`components/Felt.tsx`). Cut-out shapes in peach, butter, mint, rose and lilac, with ink `--on-felt`. The same colours day and night.
 - **Dangle.** One felt piece on a cord, at the top of an empty state.
-- **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match".
+- **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match",
+  whether it happens live or was waiting when someone came back.
+- **Big stars** (`app/BigStars.tsx`). How a name is rated, in the Rate tab and on "It's a match". One tap rates it and moves on.
 - **Clouds** (`components/Clouds.tsx`). Behind the app and onboarding. Settings is plain sky.
 - **You are peach, your partner is lilac**, wherever avatars show initials.
 
@@ -42,4 +44,5 @@ Fraunces, soft, for names and titles. The platform's rounded face for everything
 
 - Cards `--r-card`, groups `--r-group`, fields `--r-field`, buttons and chips `--r-pill`.
 - Things you press use `--spring`. Things that slide use `--ease`. Hanging things sway.
+- "It's a match" grows out of the tab bar and sinks back into it. The deck steps back, then comes forward again.
 - Everything stops for `prefers-reduced-motion`.

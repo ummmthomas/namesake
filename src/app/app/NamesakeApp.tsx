@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { haptic } from "@/lib/haptics";
+import { stillness } from "@/lib/mobile-motion";
 import { DeckIcon, GearIcon, MatchesIcon, PlusIcon, RibbonIcon, StarIcon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
@@ -17,6 +18,8 @@ import { MatchesView, RateView, FinalView, finalNames, type Ratings } from "./Li
 import FilterSheet from "./FilterSheet";
 import RecommendSheet from "./RecommendSheet";
 import PairSwitcher from "./PairSwitcher";
+
+const MOMENT_LEAVES = 480; // ms, as long as .match.leaving takes in globals.css
 
 type View = "swipe" | "matches" | "rate" | "final";
 type DeckRow = NameCard & { remaining: number };
@@ -98,7 +101,10 @@ export default function NamesakeApp({
   const [ratings, setRatings] = useState<Ratings>({});
   const [sheet, setSheet] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
-  const [celebrate, setCelebrate] = useState<NameCard | null>(null);
+  /** Matches being celebrated: live ones, or those made while the member was away. */
+  const [moment, setMoment] = useState<{ names: NameCard[]; away: boolean; leaving?: boolean } | null>(null);
+  const [fresh, setFresh] = useState<string[]>([]); // tagged as new in the list
+  const announced = useRef(new Set<string>()); // so the live event and a refresh can't both celebrate a match
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const fetching = useRef(false);
   // the component is keyed by pair, so this never changes for an instance
@@ -160,14 +166,66 @@ export default function NamesakeApp({
     [sb, toast, loadPops]
   );
 
+  const announce = useCallback((names: NameCard[], away: boolean) => {
+    const news = names.filter((n) => !announced.current.has(n.id));
+    if (!news.length) return;
+    const ids = news.map((n) => n.id);
+    ids.forEach((id) => announced.current.add(id));
+    setFresh((f) => (away ? ids : [...f, ...ids]));
+    setMoment((m) => (m && !m.leaving ? { ...m, names: [...m.names, ...news] } : { names: news, away }));
+  }, []);
+
+  const closeMoment = useCallback(() => setMoment((m) => (m && !m.leaving ? { ...m, leaving: true } : m)), []);
+  const leaving = !!moment?.leaving;
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(() => setMoment(null), stillness() ? 0 : MOMENT_LEAVES);
+    return () => clearTimeout(t);
+  }, [leaving]);
+
+  /** Their matches, bringing up any they haven't been shown yet. */
+  const loadMatches = useCallback(async () => {
+    const pid = pairRef.current;
+    const [mt, mv] = await Promise.all([
+      sb.from("matches").select(`matched_at, names(${NAME_COLS})`).eq("pair_id", pid).order("matched_at", { ascending: false }),
+      sb.from("match_views").select("name_id").eq("pair_id", pid).eq("user_id", me.id),
+    ]);
+    if (!mt.data) return;
+    const rows = (mt.data as unknown as { names: NameCard }[]).map((r) => r.names).filter(Boolean);
+    setMatches(rows);
+    void loadPops(rows);
+    const ids = new Set(rows.map((n) => n.id));
+    announced.current.forEach((id) => ids.has(id) || announced.current.delete(id));
+    if (!mv.data) return; // can't tell what's new
+    const viewed = new Set((mv.data as { name_id: string }[]).map((v) => v.name_id));
+    announce(rows.filter((n) => !viewed.has(n.id)), true);
+  }, [me.id, sb, loadPops, announce]);
+
+  const markSeen = useCallback(
+    async (ids: string[]) => {
+      // if this fails they come up again next time, which is fine
+      await sb.from("match_views").upsert(ids.map((name_id) => ({ pair_id: pairRef.current, user_id: me.id, name_id })), { onConflict: "pair_id,user_id,name_id", ignoreDuplicates: true });
+    },
+    [me.id, sb]
+  );
+
+  // Phones keep the app in memory but drop its live connection, so look again whenever it's back on screen.
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState === "visible") void loadMatches();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [loadMatches]);
+
   const loadPair = useCallback(async () => {
     const pid = pair.id;
-    const [pr, lk, mt, rt] = await Promise.all([
+    const [pr, lk, rt] = await Promise.all([
       sb.from("member_prefs").select("*").eq("pair_id", pid),
       sb.from("swipes").select(`created_at, names(${NAME_COLS})`).eq("pair_id", pid).eq("user_id", me.id).eq("liked", true).order("created_at", { ascending: false }),
-      sb.from("matches").select(`matched_at, names(${NAME_COLS})`).eq("pair_id", pid).order("matched_at", { ascending: false }),
       sb.from("ratings").select("user_id, name_id, stars").eq("pair_id", pid),
       loadRecs(),
+      loadMatches(),
     ]);
     if (pid !== pairRef.current) return;
     setHistory([]);
@@ -177,10 +235,8 @@ export default function NamesakeApp({
     if (mine) setPrefs({ ...DEFAULT_PREFS, ...mine });
     setPartnerPrefs(theirs ? { ...DEFAULT_PREFS, ...theirs } : null);
     const likeRows = ((lk.data ?? []) as unknown as { names: NameCard }[]).map((r) => r.names).filter(Boolean);
-    const matchRows = ((mt.data ?? []) as unknown as { names: NameCard }[]).map((r) => r.names).filter(Boolean);
     setLikes(likeRows);
-    setMatches(matchRows);
-    void loadPops([...likeRows, ...matchRows]);
+    void loadPops(likeRows);
     const r: Ratings = {};
     for (const x of (rt.data ?? []) as { user_id: string; name_id: string; stars: number }[]) {
       (r[x.name_id] ??= {})[x.user_id === me.id ? "me" : "partner"] = x.stars;
@@ -188,7 +244,7 @@ export default function NamesakeApp({
     setRatings(r);
     setLoadingPair(false);
     await topUp([], true);
-  }, [pair.id, me.id, sb, topUp, loadRecs, loadPops]);
+  }, [pair.id, me.id, sb, topUp, loadRecs, loadPops, loadMatches]);
 
   useEffect(() => {
     // async load: state is only set after the awaits resolve
@@ -230,14 +286,16 @@ export default function NamesakeApp({
         const n = data as unknown as NameCard;
         void loadPops([n]);
         setMatches((m) => (m.some((x) => x.id === n.id) ? m : [n, ...m]));
+        if (document.visibilityState === "hidden") return; // it'll be waiting when they're back
         haptic([18, 60, 18, 60, 30]);
-        setCelebrate(n);
+        announce([n], false);
       })
       // Realtime can't filter DELETE events, so those arrive unfiltered: the old row carries
       // its primary key (pair_id, name_id …), which is enough to check the pair.
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "matches" }, (payload: Change) => {
         const old = payload.old as { pair_id?: string; name_id?: string };
         if (old.pair_id !== pid || !old.name_id) return;
+        announced.current.delete(old.name_id);
         setMatches((m) => m.filter((x) => x.id !== old.name_id));
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "ratings", filter: `pair_id=eq.${pid}` }, (payload: Change) => partnerRating(payload.new, false))
@@ -267,7 +325,7 @@ export default function NamesakeApp({
     return () => {
       void sb.removeChannel(ch);
     };
-  }, [pair.id, me.id, partnerName, geos, origins, sb, router, toast, topUp, loadRecs, loadPops]);
+  }, [pair.id, me.id, partnerName, geos, origins, sb, router, toast, topUp, loadRecs, loadPops, announce]);
 
   // ---------------------------------------------------------- actions
   const decide = useCallback(
@@ -379,7 +437,7 @@ export default function NamesakeApp({
 
   return (
     <UICtx.Provider value={{ geos: geoMap, home, toast, meId: me.id, people }}>
-      <div className="app">
+      <div className={`app${moment && !leaving ? " behind" : ""}`}>
         <Clouds />
         <header className="topbar">
           <PairSwitcher me={me} pairs={pairs} active={pair} onSwitch={switchPair} />
@@ -409,7 +467,7 @@ export default function NamesakeApp({
           />
         )}
         {view === "matches" && (
-          <MatchesView loading={loadingPair} matches={matches} likes={likes} ratings={ratings} partnerName={partnerName} hasPartner={!!pair.partner} onUnlike={unlike} go={setView} />
+          <MatchesView loading={loadingPair} matches={matches} fresh={fresh} likes={likes} ratings={ratings} partnerName={partnerName} hasPartner={!!pair.partner} onUnlike={unlike} go={setView} />
         )}
         {view === "rate" && <RateView loading={loadingPair} matches={matches} ratings={ratings} partnerName={partnerName} onRate={rate} go={setView} />}
         {view === "final" && (
@@ -458,17 +516,23 @@ export default function NamesakeApp({
           {toastMsg}
         </div>
 
-        {celebrate && (
+        {moment && (
           <MatchMoment
-            n={withRec(withPop(celebrate, pops), recs)}
+            key={moment.names[0].id}
+            leaving={leaving}
+            names={moment.names.map((n) => withRec(withPop(n, pops), recs))}
+            away={moment.away}
             me={me.name}
             partner={pair.partner?.display_name}
             partnerName={partnerName}
-            onRate={() => {
-              setCelebrate(null);
-              setView("rate");
+            onSeen={markSeen}
+            onRate={rate}
+            onList={() => {
+              void markSeen(moment.names.map((n) => n.id));
+              setView("matches");
+              closeMoment();
             }}
-            onClose={() => setCelebrate(null)}
+            onClose={closeMoment}
           />
         )}
       </div>

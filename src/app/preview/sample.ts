@@ -23,13 +23,14 @@ const NAMES = [
 const [saoirse, rowan, hamish, , rhys, edith] = NAMES;
 const PREFS = { genders: ["f", "m", "u"], include_curated: true, origins: null, geos: null, max_rank: 500, year_from: 1995, shortens: null, final_min: 4 };
 
-/** Just enough of the database client for the app to run on sample data. Nothing is saved. */
-export function sampleClient({ empty = false } = {}) {
+/** Just enough of the database client for the app to run on sample data. Nothing is saved. `unseen`: matches made while away. */
+export function sampleClient({ empty = false, unseen = 0 } = {}) {
   let matched: ((p: object) => void) | undefined;
   const tables: Record<string, unknown[]> = {
     member_prefs: [{ ...PREFS, user_id: "me" }, { ...PREFS, user_id: "sam", genders: ["f"], max_rank: 100 }],
     swipes: empty ? [] : [edith, saoirse, rowan, hamish, rhys].map((names) => ({ names })),
     matches: empty ? [] : [saoirse, rowan, hamish, rhys].map((names) => ({ names })),
+    match_views: [saoirse, rowan, hamish, rhys].slice(unseen).map((n) => ({ name_id: n.id })),
     ratings: empty ? [] : [["me", rowan, 5], ["sam", rowan, 4], ["me", rhys, 4], ["sam", rhys, 4], ["sam", hamish, 3]].map(([user_id, n, stars]) => ({ user_id, name_id: (n as NameCard).id, stars })),
   };
   const query = (rows: unknown[]) => {

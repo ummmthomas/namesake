@@ -114,6 +114,8 @@ add the production `/auth/callback` URL in Supabase and the production origin in
 
 - `swipes(pair_id, user_id, name_id, liked)` is readable only by its owner.
 - A trigger keeps `matches` in step: a name is a match while both members of the pair like it.
+- `match_views` holds which matches each member has been shown. Any they haven't come up one by one when
+  they open the app or return to it.
 - Ratings can only be added to matches, and both partners can see them.
 - The **Final** tab shows matches you've both rated, filtered by your average.
 - Personal recommendations (`suggestions`) belong to one pair. They're dealt first, skip the filters, and

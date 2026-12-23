@@ -334,11 +334,15 @@ main .seg button:not(.on) .n { color: var(--sky-muted) }
 .rstamp.show { opacity: 1; transform: translate(-50%,-50%) rotate(-8deg) scale(1) }
 .bigstars { display: flex; justify-content: space-between; gap: 6px; padding: 14px 4px 0; max-width: 360px; margin: 0 auto; width: 100% }
 .bigstar { flex: 1; aspect-ratio: 1; max-width: 58px; border-radius: 50%; background: var(--card); box-shadow: var(--float); font-size: 30px; color: var(--faint); display: grid; place-items: center; transition: transform .35s var(--spring), color .1s }
+.blanket .bigstar { background: var(--well); box-shadow: none }
 .bigstar.on { color: var(--gold) }
+.bigstars.set { pointer-events: none }
+.bigstars.set .on { animation: land .4s calc(var(--i) * 45ms) var(--ease) }
+@keyframes land { 40% { transform: scale(1.2) } }
 .bigstar:active { transform: scale(.88) }
 .ratectl { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 6px; font-size: 13px; color: var(--sky-muted); max-width: 380px; margin: 0 auto; width: 100% }
-.ratectl .scale { display: flex; gap: 6px; align-items: center }
-.ratectl .scale i { width: 28px; height: 1.5px; background: var(--cord); border-radius: 1px }
+.scale { display: flex; gap: 6px; align-items: center }
+.scale i { width: 28px; height: 1.5px; background: var(--cord); border-radius: 1px }
 .ctlbtn { min-height: 44px; padding: 0 8px; font-size: 15px; font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; gap: 4px }
 .ctlbtn:disabled { opacity: .3 }
 .ctlbtn:active { opacity: .5 }
@@ -412,13 +416,35 @@ main .seg button:not(.on) .n { color: var(--sky-muted) }
 
 /* ------------------------------------------------------------------ match moment */
 /* the sky comes back, with both of you turning on the mobile and the name on the blanket */
-.match { position: fixed; inset: 0; z-index: 50; background: var(--sky); animation: fade .25s }
+.match { position: fixed; inset: 0; z-index: 50; background: var(--sky) }
+.match .ob { background: none }
 .match .obbody { text-align: center; padding-top: 24px }
 .match .kicker { color: var(--link); font-weight: 600; margin: 0 }
-.match .obbody h1 { font-size: min(clamp(52px, 17vw, 84px), calc((min(100vw, 520px) - 44px) / (var(--len, 1) * .58))); line-height: 1; margin: 4px 0 12px; animation: pop .5s cubic-bezier(.2,.9,.3,1.35) }
+.match .obbody h1 { font-size: min(clamp(52px, 17vw, 84px), calc((min(100vw, 520px) - 44px) / (var(--len, 1) * .58))); line-height: 1; margin: 4px 0 12px; animation: pop .5s .15s cubic-bezier(.2,.9,.3,1.35) backwards }
 .match .pron { justify-content: center; margin-bottom: 14px }
 .match .facts { text-align: left; margin-top: 2px }
-@keyframes fade { from { opacity: 0 } }
+.match .scale { font-size: 13px; color: var(--muted); margin-top: 6px }
+/* Coming and going. The tab bar is a blanket too, so it grows into this one while the mobile is let down from
+   above; leaving is the same thing backwards. Transitions, so closing it early turns round from wherever it is. */
+.match { --tabbar: calc(var(--tabh) + 7px + var(--sab)); transition: background-color .35s .06s }
+.match .drift { transition: opacity .35s .06s }
+.match .cot, .match .beads { transition: translate .75s var(--ease) }
+.match .blanket { transition: translate .6s var(--ease), opacity .12s }
+.match .obstep { transition: opacity .3s .15s }
+@starting-style {
+  .match { background-color: transparent }
+  .match .drift, .match .blanket, .match .obstep { opacity: 0 }
+  .match .cot, .match .beads { translate: 0 -60dvh }
+  .match .blanket { translate: 0 calc(100% - var(--tabbar)) }
+}
+.match.leaving { background-color: transparent; pointer-events: none; transition: background-color .3s .1s }
+.match.leaving .drift { opacity: 0; transition: opacity .3s .1s }
+.match.leaving .cot, .match.leaving .beads { translate: 0 -60dvh; transition: translate .46s cubic-bezier(.5, 0, .8, .4) }
+.match.leaving .blanket { translate: 0 calc(100% - var(--tabbar)); opacity: 0; transition: translate .44s cubic-bezier(.5, 0, .2, 1), opacity .14s .34s }
+.match.leaving .obstep { opacity: 0; transition: opacity .14s }
+/* what's underneath steps back, then comes forward again */
+main.view { transition: scale .5s var(--ease) }
+.app.behind main.view { scale: .94 }
 @keyframes pop { from { transform: scale(.6); opacity: 0 } }
 
 /* ------------------------------------------------------------------ standalone pages */
@@ -566,7 +592,7 @@ button.cell:active, a.cell:active { background: var(--tap) }
 .gfoot { font-size: 13px; color: var(--sky-muted); line-height: 1.4; margin: 7px 16px 0 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important }
 }
 @media (hover: hover) {
   .iconbtn:hover, .pairbtn:hover, .menu > button:hover, .menu > a:hover, button.cell:hover, a.cell:hover { background: var(--tap) }
