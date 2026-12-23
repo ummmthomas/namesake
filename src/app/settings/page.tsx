@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Loading from "@/components/Loading";
+import { SettingsSkeleton } from "@/components/Skeleton";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { loadPairs } from "@/lib/pairs";
@@ -36,7 +36,7 @@ async function SettingsPage() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<SettingsSkeleton />}>
       <SettingsPage />
     </Suspense>
   );

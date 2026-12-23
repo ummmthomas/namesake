@@ -6,6 +6,7 @@ import { haptic } from "@/lib/haptics";
 import type { Lookup } from "../api/lookup/route";
 import Sheet from "@/components/Sheet";
 import { CheckIcon } from "@/components/icons";
+import { LookupSkeleton, PicksSkeleton } from "@/components/Skeleton";
 import { SpeakButton, byRelevance, popLine, useUI } from "./Card";
 
 interface Form {
@@ -50,11 +51,13 @@ export default function RecommendSheet({
   const [busy, setBusy] = useState<"" | "lookup" | "save">("");
   const [err, setErr] = useState("");
   const [picks, setPicks] = useState<Pick[]>([]);
+  const [loadingPicks, setLoadingPicks] = useState(true);
   const [chosen, setChosen] = useState<string[]>([]);
 
   const loadPicks = useCallback(async () => {
     const { data } = await sb.from("picks").select("name_id, gender, origin, meaning, note, names(name)").order("created_at", { ascending: false });
     setPicks((data ?? []) as unknown as Pick[]);
+    setLoadingPicks(false);
   }, [sb]);
   useEffect(() => {
     // async load: state is only set after the await resolves
@@ -172,7 +175,7 @@ export default function RecommendSheet({
           New name
         </button>
         <button role="tab" aria-selected={tab === "saved"} className={tab === "saved" ? "on" : ""} onClick={() => setTab("saved")}>
-          Your names <span className="n">{picks.length}</span>
+          Your names {!loadingPicks && <span className="n">{picks.length}</span>}
         </button>
       </div>
       {err && (
@@ -201,10 +204,12 @@ export default function RecommendSheet({
               }}
             />
             <button className="btn ghost" disabled={name.trim().length < 2 || !!busy}>
-              {busy === "lookup" ? "Looking…" : "Look up"}
+              Look up
             </button>
           </form>
-          {!found ? (
+          {busy === "lookup" ? (
+            <LookupSkeleton />
+          ) : !found ? (
             <p className="tip">
               We&apos;ll find its popularity, origin, meaning and pronunciation where we can. Only you and {who} will see it, marked as your personal recommendation.
             </p>
@@ -265,6 +270,8 @@ export default function RecommendSheet({
             </>
           )}
         </>
+      ) : loadingPicks ? (
+        <PicksSkeleton />
       ) : !picks.length ? (
         <p className="tip">Names you recommend are kept here, so you can add them to any of your other pairs.</p>
       ) : (

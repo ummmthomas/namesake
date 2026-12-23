@@ -26,6 +26,18 @@ const withRec = (n: NameCard, recs: Recs): NameCard => {
   const r = recs[n.id];
   return r ? { ...n, gender: r.gender, origin: r.origin ?? n.origin, pron: r.pron ?? n.pron, meaning: r.meaning ?? n.meaning, rec: { by: r.by, note: r.note } } : n;
 };
+/** Full popularity by name id: missing until it arrives, null if it couldn't be loaded. */
+type Pops = Record<string, Popularity[] | null>;
+/**
+ * The deck's own popularity only covers the places and years in the filters. Filters choose which names come
+ * up; the facts on a card shouldn't change with them, so the full record takes over once it's here.
+ */
+const withPop = (n: NameCard, pops: Pops): NameCard => {
+  const full = pops[n.id];
+  const own = n.popularity ?? [];
+  if (!full) return { ...n, popularity: own, popularityIs: full === null ? "failed" : "loading" };
+  return { ...n, popularity: full.length ? full.map((p) => ({ ...p, trend: own.find((x) => x.geo === p.geo)?.trend })) : own, popularityIs: undefined };
+};
 /** New names go to the back, except recommendations, which come up right after the card on screen. */
 const mergeDeck = (queue: NameCard[], rows: NameCard[]) => {
   const have = new Set(queue.map((n) => n.id));
@@ -63,12 +75,15 @@ export default function NamesakeApp({
   const [queue, setQueue] = useState<NameCard[]>([]);
   const [remaining, setRemaining] = useState(0);
   const [loadingDeck, setLoadingDeck] = useState(true);
+  const [loadingPair, setLoadingPair] = useState(true); // filters, likes, matches and ratings
   const [history, setHistory] = useState<{ n: NameCard; yes: boolean }[]>([]);
   const [rawLikes, setLikes] = useState<NameCard[]>([]);
   const [rawMatches, setMatches] = useState<NameCard[]>([]);
   const [recs, setRecs] = useState<Recs>({});
-  const likes = useMemo(() => rawLikes.map((n) => withRec(n, recs)), [rawLikes, recs]);
-  const matches = useMemo(() => rawMatches.map((n) => withRec(n, recs)), [rawMatches, recs]);
+  const [pops, setPops] = useState<Pops>({});
+  const deck = useMemo(() => queue.map((n) => withPop(n, pops)), [queue, pops]);
+  const likes = useMemo(() => rawLikes.map((n) => withRec(withPop(n, pops), recs)), [rawLikes, pops, recs]);
+  const matches = useMemo(() => rawMatches.map((n) => withRec(withPop(n, pops), recs)), [rawMatches, pops, recs]);
   const [adding, setAdding] = useState(false);
   const [ratings, setRatings] = useState<Ratings>({});
   const [sheet, setSheet] = useState(false);
@@ -94,13 +109,16 @@ export default function NamesakeApp({
   }, []);
 
   // ---------------------------------------------------------- loading
-  const withPopularity = useCallback(
+  /** Runs alongside whatever is showing the names. Never wait for it: it can be slow, or fail. */
+  const loadPops = useCallback(
     async (rows: NameCard[]) => {
-      if (!rows.length) return rows;
-      const { data } = await sb.rpc("name_popularity", { p_ids: rows.map((r) => r.id) });
-      const by: Record<string, Popularity[]> = {};
-      for (const p of (data ?? []) as (Popularity & { name_id: string })[]) (by[p.name_id] ??= []).push(p);
-      return rows.map((r) => ({ ...r, popularity: by[r.id] ?? [] }));
+      const ids = [...new Set(rows.map((r) => r.id))];
+      if (!ids.length) return;
+      const { data, error } = await sb.rpc("name_popularity", { p_ids: ids });
+      if (error) return setPops((old) => ({ ...old, ...Object.fromEntries(ids.map((id) => [id, old[id] ?? null])) }));
+      const by: Pops = Object.fromEntries(ids.map((id) => [id, []]));
+      for (const p of (data ?? []) as (Popularity & { name_id: string })[]) by[p.name_id]?.push(p);
+      setPops((old) => ({ ...old, ...by }));
     },
     [sb]
   );
@@ -118,24 +136,18 @@ export default function NamesakeApp({
       fetching.current = true;
       const pid = pairRef.current;
       const { data, error } = await sb.rpc("get_deck", { p_pair: pid, p_limit: 30, p_exclude: reset ? [] : current.map((n) => n.id) });
-      const dealt = (data ?? []) as DeckRow[];
-      // The deck's own popularity only covers the places and years in the filters. Filters choose which
-      // names come up; the facts on a card shouldn't change with them, so use the full record.
-      const full = new Map((await withPopularity(dealt)).map((n) => [n.id, n.popularity]));
       fetching.current = false;
       if (pid !== pairRef.current) return;
       setLoadingDeck(false);
       if (error) return toast("Couldn't load names. Check your connection.");
-      const rows = dealt.map((n) => ({
-        ...n,
-        popularity: full.get(n.id)?.length ? full.get(n.id)!.map((p) => ({ ...p, trend: n.popularity.find((x) => x.geo === p.geo)?.trend })) : n.popularity,
-      }));
+      const rows = (data ?? []) as DeckRow[];
+      void loadPops(rows);
       setRemaining(rows[0]?.remaining != null ? Number(rows[0].remaining) + (reset ? 0 : current.length) : reset ? 0 : current.length);
       setQueue((q) => {
         return mergeDeck(reset ? [] : q, rows);
       });
     },
-    [sb, toast, withPopularity]
+    [sb, toast, loadPops]
   );
 
   const loadPair = useCallback(async () => {
@@ -152,17 +164,17 @@ export default function NamesakeApp({
     if (pr.data) setPrefs({ ...DEFAULT_PREFS, ...(pr.data as Prefs) });
     const likeRows = ((lk.data ?? []) as unknown as { names: NameCard }[]).map((r) => r.names).filter(Boolean);
     const matchRows = ((mt.data ?? []) as unknown as { names: NameCard }[]).map((r) => r.names).filter(Boolean);
-    const all = await withPopularity([...new Map([...likeRows, ...matchRows].map((n) => [n.id, n])).values()]);
-    const byId = new Map(all.map((n) => [n.id, n]));
-    setLikes(likeRows.map((n) => byId.get(n.id)!));
-    setMatches(matchRows.map((n) => byId.get(n.id)!));
+    setLikes(likeRows);
+    setMatches(matchRows);
+    void loadPops([...likeRows, ...matchRows]);
     const r: Ratings = {};
     for (const x of (rt.data ?? []) as { user_id: string; name_id: string; stars: number }[]) {
       (r[x.name_id] ??= {})[x.user_id === me.id ? "me" : "partner"] = x.stars;
     }
     setRatings(r);
+    setLoadingPair(false);
     await topUp([], true);
-  }, [pair.id, me.id, sb, topUp, loadRecs, withPopularity]);
+  }, [pair.id, me.id, sb, topUp, loadRecs, loadPops]);
 
   useEffect(() => {
     // async load: state is only set after the awaits resolve
@@ -188,7 +200,8 @@ export default function NamesakeApp({
         const id = (payload.new as { name_id: string }).name_id;
         const { data } = await sb.from("names").select(NAME_COLS).eq("id", id).single();
         if (!data) return;
-        const [n] = await withPopularity([data as NameCard]);
+        const n = data as unknown as NameCard;
+        void loadPops([n]);
         setMatches((m) => (m.some((x) => x.id === n.id) ? m : [n, ...m]));
         haptic([18, 60, 18, 60, 30]);
         setCelebrate(n);
@@ -225,7 +238,7 @@ export default function NamesakeApp({
     return () => {
       void sb.removeChannel(ch);
     };
-  }, [pair.id, me.id, partnerName, sb, router, toast, topUp, loadRecs, withPopularity]);
+  }, [pair.id, me.id, partnerName, sb, router, toast, topUp, loadRecs, loadPops]);
 
   // ---------------------------------------------------------- actions
   const decide = useCallback(
@@ -301,10 +314,11 @@ export default function NamesakeApp({
       await loadRecs();
       if (!added.length) return;
       const { data } = await sb.from("names").select(NAME_COLS).in("id", added);
-      const rows = await withPopularity((data ?? []) as unknown as NameCard[]);
+      const rows = (data ?? []) as unknown as NameCard[];
+      void loadPops(rows);
       setLikes((l) => [...rows, ...l.filter((n) => !out.has(n.id))]);
     },
-    [sb, loadRecs, withPopularity]
+    [sb, loadRecs, loadPops]
   );
 
   const people = useMemo(() => {
@@ -353,9 +367,9 @@ export default function NamesakeApp({
 
         {view === "swipe" && (
           <SwipeView
-            queue={queue}
+            queue={deck}
             loading={loadingDeck}
-            filters={filters}
+            filters={loadingPair ? "" : filters}
             left={left}
             canUndo={history.length > 0}
             onDecide={decide}
@@ -366,11 +380,12 @@ export default function NamesakeApp({
           />
         )}
         {view === "matches" && (
-          <MatchesView matches={matches} likes={likes} ratings={ratings} partnerName={partnerName} hasPartner={!!pair.partner} onUnlike={unlike} go={setView} />
+          <MatchesView loading={loadingPair} matches={matches} likes={likes} ratings={ratings} partnerName={partnerName} hasPartner={!!pair.partner} onUnlike={unlike} go={setView} />
         )}
-        {view === "rate" && <RateView matches={matches} ratings={ratings} partnerName={partnerName} onRate={rate} go={setView} />}
+        {view === "rate" && <RateView loading={loadingPair} matches={matches} ratings={ratings} partnerName={partnerName} onRate={rate} go={setView} />}
         {view === "final" && (
           <FinalView
+            loading={loadingPair}
             matches={matches}
             ratings={ratings}
             min={prefs.final_min}
@@ -422,7 +437,7 @@ export default function NamesakeApp({
               <p>You and {partnerName} both love this one.</p>
             </div>
             <div className="card">
-              <CardFace n={withRec(celebrate, recs)} />
+              <CardFace n={withRec(withPop(celebrate, pops), recs)} />
             </div>
             <div className="btnstack">
               <button

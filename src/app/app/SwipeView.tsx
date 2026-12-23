@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import type { NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
 import { CrossIcon, HeartIcon, SlidersIcon, UndoIcon } from "@/components/icons";
+import { Bone, CardSkeleton } from "@/components/Skeleton";
 import { CardFace } from "./Card";
 
 const THRESHOLD = 100;
@@ -27,7 +28,7 @@ export default function SwipeView({
 }: {
   queue: NameCard[];
   loading: boolean;
-  filters: string;
+  filters: string; // empty until the member's own are loaded
   left: string;
   canUndo: boolean;
   onDecide: (n: NameCard, yes: boolean) => void;
@@ -62,7 +63,13 @@ export default function SwipeView({
     [queue, onDecide]
   );
 
-  // drag
+  const decideRef = useRef(decide);
+  useEffect(() => {
+    decideRef.current = decide;
+  }, [decide]);
+
+  // drag: set up once per card, so details arriving for it can't interrupt a swipe
+  const topId = queue[0]?.id;
   useEffect(() => {
     const card = topRef.current;
     if (!card) return;
@@ -95,7 +102,7 @@ export default function SwipeView({
       if (!dragging) return;
       dragging = false;
       const v = Math.abs(dx) / Math.max(Date.now() - t0, 1);
-      if (Math.abs(dx) > THRESHOLD || (v > 0.6 && Math.abs(dx) > 40)) decide(dx > 0);
+      if (Math.abs(dx) > THRESHOLD || (v > 0.6 && Math.abs(dx) > 40)) decideRef.current(dx > 0);
       else {
         card.style.transition = "transform .45s cubic-bezier(.2,.9,.3,1.2)";
         card.style.transform = "";
@@ -112,7 +119,7 @@ export default function SwipeView({
       card.removeEventListener("pointerup", end);
       card.removeEventListener("pointercancel", end);
     };
-  }, [queue, decide]);
+  }, [topId]);
 
   // keyboard
   useEffect(() => {
@@ -129,33 +136,31 @@ export default function SwipeView({
   const show = queue.slice(0, 3);
   return (
     <main className="view">
-      <button className="filterpill" onClick={onFilters} aria-label={`Filters: ${filters}. ${left}`}>
+      <button className="filterpill" onClick={onFilters} aria-label={filters ? `Filters: ${filters}. ${left}` : "Filters"}>
         <SlidersIcon size={18} />
-        <span className="what">{filters}</span>
-        <span className="left">{left}</span>
+        <span className="what">{filters || <Bone w="55%" />}</span>
+        <span className="left">{left || <Bone w={64} />}</span>
       </button>
       <div className="deck" ref={deckRef}>
         {!show.length ? (
-          <div className="empty">
-            {loading ? (
-              <p>Shuffling names…</p>
-            ) : (
-              <>
-                <h2>That&apos;s every name</h2>
-                <p>You&apos;ve seen everything these filters allow. Widen them for more names, or reset your passes in Settings.</p>
-                <div className="btnstack">
-                  <button className="btn" onClick={onFilters}>
-                    Change filters
+          loading ? (
+            <CardSkeleton />
+          ) : (
+            <div className="empty">
+              <h2>That&apos;s every name</h2>
+              <p>You&apos;ve seen everything these filters allow. Widen them for more names, or reset your passes in Settings.</p>
+              <div className="btnstack">
+                <button className="btn" onClick={onFilters}>
+                  Change filters
+                </button>
+                {hasLikes && (
+                  <button className="btn ghost" onClick={onShowLikes}>
+                    See my likes
                   </button>
-                  {hasLikes && (
-                    <button className="btn ghost" onClick={onShowLikes}>
-                      See my likes
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
+                )}
+              </div>
+            </div>
+          )
         ) : (
           show
             .map((n, i) => (

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useClientValue } from "@/lib/use-client-value";
 import { firstName } from "@/lib/types";
+import { Bone } from "./Skeleton";
 
 /** The invite link, with Share / Copy / Email. Nothing is sent until the person chooses to. */
 export default function InviteShare({ token, inviteeName, inviteeEmail, myName }: { token: string; inviteeName?: string | null; inviteeEmail?: string | null; myName?: string | null }) {
@@ -16,7 +17,7 @@ export default function InviteShare({ token, inviteeName, inviteeEmail, myName }
 
   return (
     <div className="stack">
-      <div className="linkbox">{url || "…"}</div>
+      <div className="linkbox">{url || <Bone w="85%" h={13} />}</div>
       {canShare && (
         <button className="btn block" onClick={() => navigator.share({ title: "Namesake", text, url }).catch(() => {})}>
           Share invite

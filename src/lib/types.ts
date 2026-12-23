@@ -41,6 +41,8 @@ export interface NameCard {
   geos: string[] | null;
   short_forms: string[] | null;
   popularity: Popularity[];
+  /** Set while the full popularity record is on its way, or if it couldn't be loaded. */
+  popularityIs?: "loading" | "failed";
   rec?: Rec | null;
 }
 
