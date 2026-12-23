@@ -123,10 +123,12 @@ main.view.scroller > * { flex-shrink: 0 }
 .badge.soft { background: var(--faint); color: #fff }
 
 /* ------------------------------------------------------------------ swipe */
-.filterpill { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 14px; margin: 2px 0 12px; border-radius: 12px; background: var(--bg2); font-size: 14px; text-align: left; flex: none }
+.filterpill { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 14px; margin: 2px 0 12px; border-radius: 12px; background: var(--bg2); font-size: 14px; text-align: left; flex: none }
 .filterpill:active { filter: brightness(.95) }
 .filterpill svg { flex: none; color: var(--muted) }
-.filterpill .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500 }
+.filterpill .what { flex: 1; min-width: 0; font-weight: 500 }
+.filterpill .what > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.filterpill .what small { margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted) }
 .filterpill .left { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap }
 
 .deck { position: relative; flex: 1; min-height: 0 }
@@ -320,6 +322,20 @@ main.view.scroller > * { flex-shrink: 0 }
 .ochip small { color: var(--muted); font-size: 12px }
 .ochip.on { background: var(--ink); color: var(--card) }
 .ochip.on small { color: var(--faint) }
+
+/* the partner's filters, above the member's own */
+.theirs { position: relative; background: var(--card); border-radius: 14px; padding: 6px 14px 14px; margin-top: 4px }
+.theirs .who { display: flex; align-items: center; gap: 10px; min-height: 44px }
+.theirs .who b { flex: 1; min-width: 0; font-size: 16px; font-weight: 600 }
+.theirs .av { border: 0 }
+.theirs .textbtn { font-size: 15px }
+.theirs .same { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted) }
+.theirs dl { margin: 4px 0 0; font-size: 14px; line-height: 1.4 }
+.theirs dl > div { display: flex; gap: 12px; padding: 3px 0; color: var(--muted) }
+.theirs dt { width: 92px; flex: none; color: var(--muted) }
+.theirs dd { margin: 0; min-width: 0 }
+.theirs .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.theirs .differs dd { color: var(--ink); font-weight: 600 }
 
 /* menu list inside a sheet */
 .menu { background: var(--card); border-radius: 14px; overflow: hidden }

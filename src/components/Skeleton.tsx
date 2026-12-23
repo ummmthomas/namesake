@@ -139,7 +139,12 @@ export function AppSkeleton() {
         <div className="filterpill">
           <SlidersIcon size={18} />
           <span className="what">
-            <Bone w="55%" />
+            <span>
+              <Bone w="55%" />
+            </span>
+            <small>
+              <Bone w="70%" h={11} />
+            </small>
           </span>
           <Bone w={64} />
         </div>

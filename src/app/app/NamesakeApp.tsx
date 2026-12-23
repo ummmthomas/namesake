@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { setVoicePref } from "@/lib/speech";
+import { filterSummary, sameFilters } from "@/lib/filters";
 import { firstName, type Geo, type NameCard, type Gender, type PairView, type Person, type Popularity, type Prefs, type Rec } from "@/lib/types";
 import { UICtx, CardFace } from "./Card";
 import SwipeView from "./SwipeView";
@@ -72,6 +73,7 @@ export default function NamesakeApp({
 
   const [view, setView] = useState<View>("swipe");
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  const [partnerPrefs, setPartnerPrefs] = useState<Prefs | null>(null);
   const [queue, setQueue] = useState<NameCard[]>([]);
   const [remaining, setRemaining] = useState(0);
   const [loadingDeck, setLoadingDeck] = useState(true);
@@ -153,7 +155,7 @@ export default function NamesakeApp({
   const loadPair = useCallback(async () => {
     const pid = pair.id;
     const [pr, lk, mt, rt] = await Promise.all([
-      sb.from("member_prefs").select("*").eq("pair_id", pid).eq("user_id", me.id).maybeSingle(),
+      sb.from("member_prefs").select("*").eq("pair_id", pid),
       sb.from("swipes").select(`created_at, names(${NAME_COLS})`).eq("pair_id", pid).eq("user_id", me.id).eq("liked", true).order("created_at", { ascending: false }),
       sb.from("matches").select(`matched_at, names(${NAME_COLS})`).eq("pair_id", pid).order("matched_at", { ascending: false }),
       sb.from("ratings").select("user_id, name_id, stars").eq("pair_id", pid),
@@ -161,7 +163,11 @@ export default function NamesakeApp({
     ]);
     if (pid !== pairRef.current) return;
     setHistory([]);
-    if (pr.data) setPrefs({ ...DEFAULT_PREFS, ...(pr.data as Prefs) });
+    const prefRows = (pr.data ?? []) as (Prefs & { user_id: string })[];
+    const mine = prefRows.find((p) => p.user_id === me.id);
+    const theirs = prefRows.find((p) => p.user_id !== me.id);
+    if (mine) setPrefs({ ...DEFAULT_PREFS, ...mine });
+    setPartnerPrefs(theirs ? { ...DEFAULT_PREFS, ...theirs } : null);
     const likeRows = ((lk.data ?? []) as unknown as { names: NameCard }[]).map((r) => r.names).filter(Boolean);
     const matchRows = ((mt.data ?? []) as unknown as { names: NameCard }[]).map((r) => r.names).filter(Boolean);
     setLikes(likeRows);
@@ -187,8 +193,21 @@ export default function NamesakeApp({
   useEffect(() => {
     queueRef.current = queue;
   }, [queue]);
+  const partnerPrefsRef = useRef(partnerPrefs);
+  useEffect(() => {
+    partnerPrefsRef.current = partnerPrefs;
+  }, [partnerPrefs]);
   useEffect(() => {
     const pid = pair.id;
+    const partnerFilters = (raw: unknown) => {
+      const row = raw as Prefs & { user_id: string };
+      if (row.user_id === me.id) return;
+      const next = { ...DEFAULT_PREFS, ...row };
+      const before = partnerPrefsRef.current;
+      setPartnerPrefs(next);
+      // the row also holds their shortlist minimum, which isn't worth a mention
+      if (before && !sameFilters(before, next, geos, origins)) toast(`${partnerName} changed their filters`);
+    };
     const partnerRating = (raw: unknown, deleted: boolean) => {
       const row = raw as { pair_id?: string; user_id?: string; name_id?: string; stars?: number };
       if (row.pair_id !== pid || !row.name_id || !row.user_id || row.user_id === me.id) return;
@@ -216,6 +235,8 @@ export default function NamesakeApp({
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "ratings", filter: `pair_id=eq.${pid}` }, (payload: Change) => partnerRating(payload.new, false))
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "ratings", filter: `pair_id=eq.${pid}` }, (payload: Change) => partnerRating(payload.new, false))
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "ratings" }, (payload: Change) => partnerRating(payload.old, true))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "member_prefs", filter: `pair_id=eq.${pid}` }, (payload: Change) => partnerFilters(payload.new))
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "member_prefs", filter: `pair_id=eq.${pid}` }, (payload: Change) => partnerFilters(payload.new))
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "suggestions", filter: `pair_id=eq.${pid}` }, (payload: Change) => {
         void loadRecs();
         if ((payload.new as { added_by: string }).added_by === me.id) return;
@@ -238,7 +259,7 @@ export default function NamesakeApp({
     return () => {
       void sb.removeChannel(ch);
     };
-  }, [pair.id, me.id, partnerName, sb, router, toast, topUp, loadRecs, loadPops]);
+  }, [pair.id, me.id, partnerName, geos, origins, sb, router, toast, topUp, loadRecs, loadPops]);
 
   // ---------------------------------------------------------- actions
   const decide = useCallback(
@@ -337,10 +358,8 @@ export default function NamesakeApp({
   // ---------------------------------------------------------- render
   const unrated = matches.filter((n) => !ratings[n.id]?.me).length;
   const finals = finalNames(matches, ratings, prefs.final_min).length;
-  const gs = prefs.genders.length === 3 ? "All names" : prefs.genders.map((g) => ({ f: "Girls", m: "Boys", u: "Unisex" })[g]).join(" & ");
-  const places = prefs.geos === null ? (geos.length ? "everywhere" : "") : prefs.geos.length ? "in " + prefs.geos.map((g) => geoMap[g]?.label ?? g).slice(0, 2).join(", ") + (prefs.geos.length > 2 ? ` +${prefs.geos.length - 2}` : "") : "";
-  const short = prefs.shortens === null ? "" : prefs.shortens ? ", can be shortened" : ", can't be shortened";
-  const filters = (places ? `${gs}, top ${prefs.max_rank} ${places}` : gs) + short;
+  // null: nothing to show. Empty: on its way.
+  const partnerLine = !pair.partner ? null : loadingPair ? "" : !partnerPrefs ? null : sameFilters(prefs, partnerPrefs, geos, origins) ? `Same filters as ${partnerName}` : `${partnerName}: ${filterSummary(partnerPrefs, geos)}`;
   const left = loadingDeck ? "" : `${remaining.toLocaleString()} left`;
 
   const tabs: { id: View; label: string; Icon: typeof DeckIcon; badge?: number; tone?: string }[] = [
@@ -369,7 +388,8 @@ export default function NamesakeApp({
           <SwipeView
             queue={deck}
             loading={loadingDeck}
-            filters={loadingPair ? "" : filters}
+            filters={loadingPair ? "" : filterSummary(prefs, geos)}
+            partnerFilters={partnerLine}
             left={left}
             canUndo={history.length > 0}
             onDecide={decide}
@@ -416,7 +436,7 @@ export default function NamesakeApp({
           ))}
         </nav>
 
-        <FilterSheet open={sheet} prefs={prefs} geos={geos} origins={origins} onClose={() => setSheet(false)} onApply={savePrefs} />
+        <FilterSheet open={sheet} prefs={prefs} partner={pair.partner} partnerPrefs={partnerPrefs} geos={geos} origins={origins} onClose={() => setSheet(false)} onApply={savePrefs} />
         <RecommendSheet
           open={adding}
           pairId={pair.id}

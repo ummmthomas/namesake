@@ -129,7 +129,8 @@ export function parseTable(rows: Cell[][], ctx: Context = {}): StatRow[] {
   return mergeSame(out);
 }
 
-function mergeSame(rows: StatRow[]): StatRow[] {
+/** One row per name, sex and year: some files list a name twice ("Lise" and "lise"). */
+export function mergeSame(rows: StatRow[]): StatRow[] {
   const m = new Map<string, StatRow>();
   for (const r of rows) {
     const k = `${r.name.toLowerCase()}|${r.sex}|${r.year}`;

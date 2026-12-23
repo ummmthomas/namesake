@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
-import { G, type Gender, type Geo, type Prefs } from "@/lib/types";
+import { firstName, G, type Gender, type Geo, type Person, type Prefs } from "@/lib/types";
+import { filterRows, pickFilters } from "@/lib/filters";
+import Avatar from "@/components/Avatar";
 import Sheet from "@/components/Sheet";
 import { CheckIcon } from "@/components/icons";
 
@@ -23,6 +25,8 @@ const SHORTENS = [
 export default function FilterSheet({
   open,
   prefs,
+  partner,
+  partnerPrefs,
   geos,
   origins,
   onClose,
@@ -30,6 +34,8 @@ export default function FilterSheet({
 }: {
   open: boolean;
   prefs: Prefs;
+  partner: Person | null;
+  partnerPrefs: Prefs | null;
   geos: Geo[];
   origins: string[];
   onClose: () => void;
@@ -52,6 +58,10 @@ export default function FilterSheet({
   const noSource = !d.include_curated && !selGeos.length;
   const valid = d.genders.length > 0 && !noSource;
 
+  const mine = filterRows(d, geos, origins);
+  const theirs = partner && partnerPrefs ? filterRows(partnerPrefs, geos, origins) : null;
+  const same = !!theirs?.every((r, i) => r.value === mine[i].value);
+
   return (
     <Sheet
       open={open}
@@ -69,6 +79,38 @@ export default function FilterSheet({
         </button>
       }
     >
+      {partner && partnerPrefs && theirs && (
+        <section className="theirs" aria-label={`${firstName(partner.display_name)}'s filters`}>
+          <div className="who">
+            <Avatar name={partner.display_name} url={partner.avatar_url} />
+            <b>{firstName(partner.display_name)}&apos;s filters</b>
+            {same ? (
+              <span className="same">
+                <CheckIcon size={16} /> Same as yours
+              </span>
+            ) : (
+              <button className="textbtn" onClick={() => setD({ ...d, ...pickFilters(partnerPrefs) })}>
+                Use these
+              </button>
+            )}
+          </div>
+          <dl>
+            {theirs.map((r, i) => {
+              const differs = r.value !== mine[i].value;
+              return (
+                <div key={r.label} className={differs ? "differs" : undefined}>
+                  <dt>{r.label}</dt>
+                  <dd>
+                    {r.value}
+                    {differs && <span className="sr"> (different from yours)</span>}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          {!same && <p className="tip">Bold is where you differ. The closer your filters, the more names you&apos;ll both see.</p>}
+        </section>
+      )}
       <h3>
         Gender
         <button className="textbtn" onClick={() => setD({ ...d, genders: d.genders.length === 3 ? [] : ["f", "m", "u"] })}>
