@@ -22,8 +22,8 @@ async function Analytics({ searchParams }: PageProps<"/analytics">) {
   const range = rangeOf((await searchParams).days);
   const admin = createClient(SUPABASE_URL, key, { auth: { persistSession: false } });
   const { data, error } = await admin.rpc("usage_report", { p_days: range.days });
-  if (error?.code === "PGRST202")
-    return <DashboardProblem>Run supabase/migrations/20261223000004_usage_report.sql in the Supabase SQL editor, then reload.</DashboardProblem>;
+  if (error?.code === "PGRST202" || (data && !(data as Partial<UsageReport>).accounts))
+    return <DashboardProblem>Run supabase/migrations/20261223000005_usage_funnels.sql in the Supabase SQL editor, then reload.</DashboardProblem>;
   if (error) return <DashboardProblem>The database said: {error.message}</DashboardProblem>;
   return <Dashboard report={data as UsageReport} range={range.key} />;
 }

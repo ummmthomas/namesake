@@ -131,23 +131,35 @@ function Columns({ report, metric }: { report: UsageReport; metric: (typeof METR
   );
 }
 
-/** Bars that are each a part of the same whole. */
-function Shares({ of, rows }: { of: number; rows: [label: string, n: number][] }) {
+type Step = [label: string, n: number];
+
+/** Where a flow loses the most, in words. */
+function biggestDrop(steps: Step[], one: string, many: string) {
+  let at = 1;
+  for (let i = 2; i < steps.length; i++) if (steps[i - 1][1] - steps[i][1] > steps[at - 1][1] - steps[at][1]) at = i;
+  const lost = steps[at - 1][1] - steps[at][1];
+  return lost > 0 ? `The biggest drop is before “${steps[at][0]}”: ${count(lost, one, many)} of ${num(steps[at - 1][1])} got no further.` : "None have dropped out along the way.";
+}
+
+/** A flow that narrows as it goes. Each step is as thick as its share of the first, then tapers to the next. */
+function Funnel({ steps }: { steps: Step[] }) {
+  const first = steps[0][1];
+  const part = (n: number) => (first ? n / first : 0);
   return (
-    <dl className="shares">
-      {rows.map(([label, n]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>
-            <span className="track">
-              <i style={{ width: `${of ? (n / of) * 100 : 0}%` }} />
-            </span>
-            <b>{num(n)}</b>
-            <small>{share(n, of)}%</small>
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <div className="funnelbox">
+      <ol className="funnel">
+        {steps.map(([label, n], i) => (
+          <li key={label}>
+            <div>
+              <span>{label}</span>
+              <b>{num(n)}</b>
+              <small>{share(n, first)}%</small>
+            </div>
+            <i style={plus({ "--a": part(n), "--b": part(steps[i + 1]?.[1] ?? n) })} />
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -252,9 +264,30 @@ export default function Dashboard({ report, range, onRange }: { report: UsageRep
   const router = useRouter();
   const [loading, start] = useTransition();
   const [picked, setPicked] = useState<Metric>("active");
-  const { totals, metrics, journey, invites, loved, passed, clock, cohorts, min_people } = report;
+  const { totals, metrics, journey, invites, names_flow, accounts, loved, passed, clock, cohorts, min_people } = report;
   const go = (r: RangeKey) => (onRange ? onRange(r) : start(() => router.push(`/analytics?days=${r}`, { scroll: false })));
   const during = rangeOf(range).days ? `in the last ${rangeOf(range).days} days` : "so far";
+
+  const people: Step[] = [
+    ["Joined", journey.joined],
+    ["Set up", journey.set_up],
+    ["Swiped", journey.swiped],
+    ["Paired up", journey.paired],
+    ["Got a match", journey.matched],
+    ["Rated one", journey.rated],
+  ];
+  const asked: Step[] = [
+    ["Sent", invites.sent],
+    ["Accepted", invites.accepted],
+    ["Got a match", invites.matched],
+    ["Both rated one", invites.rated],
+  ];
+  const names: Step[] = [
+    ["Swiped", names_flow.swiped],
+    ["Liked", names_flow.liked],
+    ["Matched", names_flow.matched],
+    ["Both rated it", names_flow.rated],
+  ];
 
   return (
     <Shell>
@@ -292,42 +325,25 @@ export default function Dashboard({ report, range, onRange }: { report: UsageRep
           <Columns report={report} metric={METRICS.find((m) => m.key === picked)!} />
         </section>
 
-        <Panel title="How far new members get" note={journey.joined ? `Of the ${count(journey.joined, "person", "people")} who joined ${during}` : `Nobody joined ${during}.`}>
-          {journey.joined > 0 && (
-            <Shares
-              of={journey.joined}
-              rows={[
-                ["Finished setting up", journey.set_up],
-                ["Swiped a name", journey.swiped],
-                ["Paired up", journey.paired],
-                ["Got a match", journey.matched],
-                ["Rated a match", journey.rated],
-              ]}
-            />
+        <Panel title="From joining to rating" className="full" note={journey.joined ? `People who joined ${during}. ${biggestDrop(people, "person", "people")}` : `Nobody joined ${during}.`}>
+          {journey.joined > 0 && <Funnel steps={people} />}
+        </Panel>
+
+        <Panel title="From invite to match" note={invites.sent ? `Invites sent ${during}. ${biggestDrop(asked, "invite", "invites")}` : `No invites were sent ${during}.`}>
+          {invites.sent > 0 && (
+            <>
+              <Funnel steps={asked} />
+              <p>
+                Not accepted: {num(invites.waiting)} still waiting, {num(invites.declined)} declined, {num(invites.expired)} expired.
+                {invites.median_hours !== null &&
+                  ` Half of those accepted were accepted within ${invites.median_hours < 48 ? count(Math.max(1, Math.round(invites.median_hours)), "hour", "hours") : `${Math.round(invites.median_hours / 24)} days`}.`}
+              </p>
+            </>
           )}
         </Panel>
 
-        <Panel
-          title="Invites"
-          note={
-            invites.sent
-              ? `Of the ${count(invites.sent, "invite", "invites")} sent ${during}${
-                  invites.median_hours === null ? "" : `. Half of those accepted were accepted within ${invites.median_hours < 48 ? count(Math.max(1, Math.round(invites.median_hours)), "hour", "hours") : `${Math.round(invites.median_hours / 24)} days`}`
-                }`
-              : `No invites were sent ${during}.`
-          }
-        >
-          {invites.sent > 0 && (
-            <Shares
-              of={invites.sent}
-              rows={[
-                ["Accepted", invites.accepted],
-                ["Still waiting", invites.waiting],
-                ["Declined", invites.declined],
-                ["Expired", invites.expired],
-              ]}
-            />
-          )}
+        <Panel title="From swipe to shortlist" note={names_flow.swiped ? `Names swiped ${during}, counted once for each pair. ${biggestDrop(names, "name", "names")}` : `No names were swiped ${during}.`}>
+          {names_flow.swiped > 0 && <Funnel steps={names} />}
         </Panel>
 
         <section className="lovednames">
@@ -379,10 +395,27 @@ export default function Dashboard({ report, range, onRange }: { report: UsageRep
         </Panel>
 
         <Panel title="When people swipe">{clock.length ? <Clock clock={clock} /> : <p>No swipes {during}.</p>}</Panel>
+
+        <Panel
+          title="Accounts"
+          className="full"
+          note={accounts.length ? (accounts.length < totals.members ? `The newest ${num(accounts.length)} of ${num(totals.members)}, whichever period is picked.` : "Everyone with an account, newest first, whichever period is picked.") : "Nobody has an account yet."}
+        >
+          {accounts.length > 0 && (
+            <ul className="accounts" tabIndex={0} aria-label="Accounts">
+              {accounts.map((a, i) => (
+                <li key={i}>
+                  <span>{a.name ?? "No name given"}</span>
+                  <small>{day(a.joined, { day: "numeric", month: "short", year: "numeric" })}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
 
       <p className="gfoot">
-        Active means someone swiped, rated, recommended a name or sent an invite. Just opening the app isn’t recorded. Reset swipes, replaced invites and deleted accounts drop out of these numbers. Names are listed only after {min_people} people have swiped them, so nobody’s
+        Each step of a funnel counts only those that also reached every step before it. Active means someone swiped, rated, recommended a name or sent an invite. Just opening the app isn’t recorded. Reset swipes, replaced invites and deleted accounts drop out of these numbers. Names are listed only after {min_people} people have swiped them, so nobody’s
         private swipes show, and names members added themselves are left out. Times are UK time.
       </p>
     </Shell>

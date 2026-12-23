@@ -1,4 +1,4 @@
-/** What `usage_report` returns (supabase/migrations/20261223000004_usage_report.sql). Totals only, never who did what. */
+/** What `usage_report` returns (supabase/migrations/20261223000005_usage_funnels.sql). Totals, and account names with no activity attached. */
 export type Metric = "active" | "joined" | "swipes" | "matches" | "ratings" | "recommendations";
 export type NameVotes = { name: string; gender: "f" | "m" | "u"; people: number; likes: number };
 export type UsageReport = {
@@ -9,8 +9,13 @@ export type UsageReport = {
   totals: { members: number; pairs: number };
   metrics: Record<Metric, { now: number; before: number | null; series: number[] }>;
   days: string[];
+  /** Each step counts only people who did all the ones before. */
   journey: Record<"joined" | "set_up" | "swiped" | "paired" | "matched" | "rated", number>;
-  invites: Record<"sent" | "accepted" | "declined" | "expired" | "waiting", number> & { median_hours: number | null };
+  /** Names swiped in a pair, counted once per pair. */
+  names_flow: Record<"swiped" | "liked" | "matched" | "rated", number>;
+  /** Newest first, at most 500. */
+  accounts: { name: string | null; joined: string }[];
+  invites: Record<"sent" | "accepted" | "matched" | "rated" | "declined" | "expired" | "waiting", number> & { median_hours: number | null };
   loved: NameVotes[];
   passed: NameVotes[];
   /** [weekday from Monday = 1, hour, swipes] */

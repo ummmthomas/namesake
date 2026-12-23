@@ -46,7 +46,8 @@ Fraunces, soft, for names and titles. The platform's rounded face for everything
 For charts, on the analytics page and anywhere else. Marks are violet (`--data`), and only marks: words and numbers stay ink or `--muted`.
 More and less are stronger and weaker tints of it. One chart shows one measure, so there's no second colour to learn.
 Bars are square at the baseline with 4px corners at the end. Numbers use the sans, never Fraunces. Lead with a sentence that says
-what happened. Names on a chart hang on **the line** (`.line`), as felt tags.
+what happened. Steps people go through are a
+**funnel** (`.funnel`): each step's thickness is its share of the first. Names on a chart hang on **the line** (`.line`), as felt tags.
 
 ## Shape and motion
 
