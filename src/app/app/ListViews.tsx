@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { G, firstName, type NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
-import { ShareIcon, UndoIcon } from "@/components/icons";
+import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
 import { CardFace, SpeakButton, popLine, useUI } from "./Card";
 
 export type Ratings = Record<string, { me?: number; partner?: number }>;
@@ -62,7 +62,10 @@ function ShareButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** A list row you can drag left to reveal Remove. */
+/**
+ * A list row you can drag left to reveal Remove. The ✕ does the same job for mouse, keyboard
+ * and screen reader users; on touch screens it stays hidden until focused.
+ */
 function SwipeRow({ children, label, onRemove }: { children: ReactNode; label: string; onRemove: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -115,7 +118,7 @@ function SwipeRow({ children, label, onRemove }: { children: ReactNode; label: s
   }, [open]);
   return (
     <div className="swiperow">
-      <button className="reveal" aria-label={label} tabIndex={open ? 0 : -1} onClick={onRemove}>
+      <button className="reveal" aria-hidden tabIndex={-1} onClick={onRemove}>
         Remove
       </button>
       <div
@@ -128,6 +131,9 @@ function SwipeRow({ children, label, onRemove }: { children: ReactNode; label: s
         }}
       >
         {children}
+        <button className="rm" aria-label={label} title={label} onClick={onRemove}>
+          <CrossIcon size={18} />
+        </button>
       </div>
     </div>
   );
@@ -228,7 +234,7 @@ export function MatchesView({
               )
             )}
           </div>
-          {mode === "likes" && <p className="listfoot">Swipe a name left to remove it.</p>}
+          {mode === "likes" && <p className="listfoot swipehint">Swipe a name left to remove it.</p>}
         </>
       )}
       {mode === "matches" && matches.some((m) => !ratings[m.id]?.me) && (

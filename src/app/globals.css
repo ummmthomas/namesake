@@ -235,9 +235,21 @@ main.view.scroller > * { flex-shrink: 0 }
 .listcta { margin-top: 16px }
 
 /* swipe-to-remove rows */
-.swiperow { position: relative; overflow: hidden; background: var(--danger) }
+.swiperow { position: relative; overflow: hidden; background: var(--card) }
 .swiperow > .item { transition: transform .3s var(--ease); touch-action: pan-y }
-.swiperow .reveal { position: absolute; inset: 0 0 0 auto; width: 96px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 15px }
+/* inset a pixel so no red shows around a closed row; 140px covers the furthest drag */
+.swiperow .reveal { position: absolute; inset: 1px 1px 1px auto; width: 139px; padding-left: 43px; background: var(--danger); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 15px }
+
+.rm { width: 36px; height: 36px; margin-left: -4px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--muted) }
+.rm:active { background: var(--tap) }
+/* touch: swiping is the visible way, but the button stays reachable for screen readers and keyboards */
+@media not all and (hover: hover) and (pointer: fine) {
+  .rm:not(:focus-visible) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rm:hover { background: var(--tap); color: var(--danger) }
+  .swipehint { display: none }
+}
 
 /* rate deck */
 .rstamp { position: absolute; top: 44%; left: 50%; transform: translate(-50%,-50%) rotate(-8deg) scale(.6); font-size: 40px; letter-spacing: 2px; color: var(--gold); opacity: 0;
