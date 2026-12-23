@@ -1,25 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, DM_Sans } from "next/font/google";
+import { Fraunces } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], weight: ["500", "700"] });
-const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], weight: ["400", "500", "700"] });
+// Variable Fraunces with the SOFT axis: rounded, pillowy serifs for the names themselves.
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["SOFT", "opsz"] });
 
 export const metadata: Metadata = {
   title: "Namesake — find a baby name together",
   description: "Swipe baby names with your partner. When you both love one, it's a match.",
+  applicationName: "Namesake",
+  appleWebApp: { title: "Namesake", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  themeColor: "#F6F1EA",
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F2F0F7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${fraunces.variable} ${dmSans.variable}`}>
+    <html lang="en-GB" className={fraunces.variable}>
       <body>{children}</body>
     </html>
   );

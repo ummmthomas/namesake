@@ -111,7 +111,7 @@ export default function PartnerPicker({
 
       {contacts && (
         <div>
-          <input className="field" placeholder={`Search ${contacts.length} contacts`} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+          <input className="field" type="search" enterKeyHint="search" placeholder={`Search ${contacts.length} contacts`} value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="contacts">
             {shown.map((c) => (
               <button key={c.email} className="contact" onClick={() => onPick({ name: c.name, email: c.email })}>
@@ -128,8 +128,8 @@ export default function PartnerPicker({
       )}
 
       <div className="or">or type their details</div>
-      <input className="field" placeholder="Their first name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-      <input className="field" placeholder="Their email (optional)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+      <input className="field" placeholder="Their first name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" autoCapitalize="words" enterKeyHint="next" />
+      <input className="field" placeholder="Their email (optional)" type="email" inputMode="email" autoCapitalize="off" autoCorrect="off" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" enterKeyHint="done" />
       {err && <p className="err">{err}</p>}
       <button className="btn block" disabled={!name.trim() || (!!email.trim() && !validEmail)} onClick={() => onPick({ name: name.trim(), email: email.trim() })}>
         Continue

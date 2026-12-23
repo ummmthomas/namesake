@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { G, firstName, type NameCard } from "@/lib/types";
+import { haptic } from "@/lib/haptics";
+import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
 import { CardFace, SpeakButton, popLine, useUI } from "./Card";
 
 export type Ratings = Record<string, { me?: number; partner?: number }>;
@@ -9,13 +11,13 @@ const stars = (r = 0) => "★".repeat(r);
 
 function sub(n: NameCard, geos: ReturnType<typeof useUI>["geos"]) {
   const best = [...(n.popularity ?? [])].sort((a, b) => a.best - b.best)[0];
+  const facts = [n.origin, n.meaning && `“${n.meaning}”`].filter(Boolean).join(", ");
   return (
     <>
-      {n.pron && <b>/{n.pron}/ · </b>}
+      {n.pron && <b>/{n.pron}/ </b>}
       <span style={{ color: G[n.gender].c }}>{G[n.gender].label}</span>
-      {n.origin && ` · ${n.origin}`}
-      {n.meaning && ` · ${n.meaning}`}
-      {best && ` · ${popLine(best, geos)}`}
+      {facts && <>, {facts}</>}
+      {best && <div>{popLine(best, geos)}</div>}
     </>
   );
 }
@@ -34,13 +36,107 @@ function Empty({ title, text, action }: { title: string; text: string; action?: 
   );
 }
 
-async function copy(text: string, toast: (m: string) => void, what: string) {
+/** Share sheet where there is one, otherwise copy to the clipboard. */
+async function shareList(title: string, text: string, toast: (m: string) => void) {
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title, text });
+      return;
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return;
+    }
+  }
   try {
     await navigator.clipboard.writeText(text);
-    toast(`${what} copied`);
+    toast(`${title} copied`);
   } catch {
     toast("Couldn't copy here");
   }
+}
+
+function ShareButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button className="iconbtn" aria-label="Share list" onClick={onClick}>
+      <ShareIcon size={22} />
+    </button>
+  );
+}
+
+/**
+ * A list row you can drag left to reveal Remove. The ✕ does the same job for mouse, keyboard
+ * and screen reader users; on touch screens it stays hidden until focused.
+ */
+function SwipeRow({ children, label, onRemove }: { children: ReactNode; label: string; onRemove: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let x0 = 0, y0 = 0, dx = 0, mode: "" | "x" | "y" = "", base = 0, active = false;
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" || (e.target as HTMLElement).closest("button")) return;
+      x0 = e.clientX; y0 = e.clientY; dx = 0; mode = ""; active = true;
+      base = open ? -96 : 0;
+    };
+    const move = (e: PointerEvent) => {
+      if (!active) return;
+      const mx = e.clientX - x0, my = e.clientY - y0;
+      if (!mode && Math.hypot(mx, my) > 8) {
+        mode = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+        if (mode === "x") {
+          try {
+            el.setPointerCapture(e.pointerId);
+          } catch {}
+          el.style.transition = "none";
+        }
+      }
+      if (mode !== "x") return;
+      dx = Math.min(0, Math.max(-140, base + mx));
+      el.style.transform = `translateX(${dx}px)`;
+    };
+    const up = () => {
+      if (mode === "x") {
+        el.style.transition = "";
+        const next = dx < -48;
+        el.style.transform = next ? "translateX(-96px)" : "";
+        if (next && !open) haptic(6);
+        setOpen(next);
+      }
+      active = false;
+      mode = "";
+    };
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+    };
+  }, [open]);
+  return (
+    <div className="swiperow">
+      <button className="reveal" aria-hidden tabIndex={-1} onClick={onRemove}>
+        Remove
+      </button>
+      <div
+        ref={ref}
+        className="item"
+        onClick={() => {
+          if (!open) return;
+          setOpen(false);
+          if (ref.current) ref.current.style.transform = "";
+        }}
+      >
+        {children}
+        <button className="rm" aria-label={label} title={label} onClick={onRemove}>
+          <CrossIcon size={18} />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------- matches + my likes
@@ -68,82 +164,84 @@ export function MatchesView({
   const items = base.filter((n) => g === "all" || n.gender === g);
   const matchIds = new Set(matches.map((m) => m.id));
 
+  const listText = () => base.map((n) => `${n.name}${n.pron ? ` (/${n.pron}/)` : ""}, ${G[n.gender].label.toLowerCase()}${n.origin ? `, ${n.origin}` : ""}${n.meaning ? `: ${n.meaning}` : ""}`).join("\n");
+  const row = (n: NameCard) => (
+    <>
+      <span className="dot" style={{ background: G[n.gender].c }} />
+      <div className="info">
+        <div className="nm">
+          {n.name}
+          {mode === "likes" && matchIds.has(n.id) && <span className="tag">Match</span>}
+          {mode === "matches" && ratings[n.id]?.me && <span className="mini">{stars(ratings[n.id].me)}</span>}
+        </div>
+        <div className="sub">{sub(n, geos)}</div>
+      </div>
+      <SpeakButton n={n} small />
+    </>
+  );
+
   return (
-    <main className="view">
-      <div className="listhead">
-        <h2>{mode === "matches" ? "Your matches" : "My likes"}</h2>
-        {!!base.length && (
-          <button
-            className="iconbtn"
-            onClick={() => copy(base.map((n) => `${n.name}${n.pron ? ` (/${n.pron}/)` : ""} – ${G[n.gender].label}${n.origin ? `, ${n.origin}` : ""}${n.meaning ? `: ${n.meaning}` : ""}`).join("\n"), toast, "List")}
-          >
-            Copy list
-          </button>
-        )}
-      </div>
-      <div className="chiprow">
-        <button className={`chip ${mode === "matches" ? "on" : ""}`} onClick={() => setMode("matches")}>
-          Matches · {matches.length}
+    <main className="view scroller">
+      <header className="largetitle">
+        <h1>{mode === "matches" ? "Matches" : "My likes"}</h1>
+        {!!base.length && <ShareButton onClick={() => shareList(mode === "matches" ? "Our matches" : "My likes", listText(), toast)} />}
+      </header>
+      <div className="seg" role="tablist">
+        <button role="tab" aria-selected={mode === "matches"} className={mode === "matches" ? "on" : ""} onClick={() => setMode("matches")}>
+          Matches <span className="n">{matches.length}</span>
         </button>
-        <button className={`chip ${mode === "likes" ? "on" : ""}`} onClick={() => setMode("likes")}>
-          My likes · {likes.length}
+        <button role="tab" aria-selected={mode === "likes"} className={mode === "likes" ? "on" : ""} onClick={() => setMode("likes")}>
+          My likes <span className="n">{likes.length}</span>
         </button>
-        {(["f", "m", "u"] as const)
-          .filter((k) => base.some((n) => n.gender === k))
-          .map((k) => (
-            <button key={k} className={`chip ${g === k ? "on" : ""}`} onClick={() => setG(g === k ? "all" : k)}>
-              {G[k].plural}
-            </button>
-          ))}
       </div>
-      <div className="list">
-        {!items.length ? (
-          mode === "matches" ? (
-            hasPartner ? (
-              <Empty
-                title="No matches yet"
-                text={`When you and ${partnerName} both swipe right on a name, it lands here. Keep swiping!`}
-                action={["Keep swiping", () => go("swipe")]}
-              />
-            ) : (
-              <Empty
-                title="Waiting for your partner"
-                text="Matches appear once your partner accepts the invite and likes the same names. Your likes are saved in the meantime. You can resend the invite from Settings."
-                action={["Keep swiping", () => go("swipe")]}
-              />
-            )
+      {base.length > 4 && (
+        <div className="chiprow">
+          {(["all", "f", "m", "u"] as const)
+            .filter((k) => k === "all" || base.some((n) => n.gender === k))
+            .map((k) => (
+              <button key={k} className={`chip ${g === k ? "on" : ""}`} onClick={() => setG(k)}>
+                {k === "all" ? "All" : G[k].plural}
+              </button>
+            ))}
+        </div>
+      )}
+      {!items.length ? (
+        mode === "matches" ? (
+          hasPartner ? (
+            <Empty title="No matches yet" text={`When you and ${partnerName} both swipe right on a name, it lands here.`} action={["Keep swiping", () => go("swipe")]} />
           ) : (
-            <Empty title="Nothing here yet" text="Swipe right on names you love and they'll land here." action={["Start swiping", () => go("swipe")]} />
+            <Empty
+              title="Waiting for your partner"
+              text="Matches appear once your partner accepts the invite and likes the same names. Your likes are saved in the meantime, and you can resend the invite from Settings."
+              action={["Keep swiping", () => go("swipe")]}
+            />
           )
         ) : (
-          items.map((n) => (
-            <div className="item" key={n.id}>
-              <span className="dot" style={{ background: G[n.gender].c }} />
-              <div className="info">
-                <div className="nm">
-                  {n.name}
-                  {mode === "likes" && matchIds.has(n.id) && <span className="mini" style={{ color: "var(--yes)" }}> ♥ match</span>}
-                  {mode === "matches" && ratings[n.id]?.me && <span className="mini"> {stars(ratings[n.id].me)}</span>}
+          <Empty title="No likes yet" text="Swipe right on names you love and they'll land here." action={["Start swiping", () => go("swipe")]} />
+        )
+      ) : (
+        <>
+          <div className="rows">
+            {items.map((n) =>
+              mode === "likes" ? (
+                <SwipeRow key={n.id} label={`Remove ${n.name}`} onRemove={() => onUnlike(n)}>
+                  {row(n)}
+                </SwipeRow>
+              ) : (
+                <div className="item" key={n.id}>
+                  {row(n)}
                 </div>
-                <div className="sub">{sub(n, geos)}</div>
-              </div>
-              <SpeakButton n={n} small />
-              {mode === "likes" && (
-                <button className="rm" aria-label={`Remove ${n.name}`} onClick={() => onUnlike(n)}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                    <path d="M6 6l12 12M18 6L6 18" />
-                  </svg>
-                </button>
-              )}
-            </div>
-          ))
-        )}
-        {mode === "matches" && matches.some((m) => !ratings[m.id]?.me) && (
-          <button className="btn ghost block" onClick={() => go("rate")}>
-            Rate your matches
-          </button>
-        )}
-      </div>
+              )
+            )}
+          </div>
+          {mode === "likes" && <p className="listfoot swipehint">Swipe a name left to remove it.</p>}
+        </>
+      )}
+      {mode === "matches" && matches.some((m) => !ratings[m.id]?.me) && (
+        <button className="btn block listcta" onClick={() => go("rate")}>
+          Rate your matches
+        </button>
+      )}
     </main>
   );
 }
@@ -180,6 +278,7 @@ export function RateView({
     const n = q[0];
     if (!n || busy.current) return;
     busy.current = true;
+    haptic(k >= 4 ? 12 : 6);
     setHover(k);
     if (stampRef.current) {
       stampRef.current.textContent = stars(k);
@@ -230,18 +329,18 @@ export function RateView({
 
   const deckMode = mode === "deck" || !matches.length;
   return (
-    <main className="view">
-      <div className="listhead">
-        <h2>Rate your matches</h2>
-        <span className="progress">{matches.length ? `${rated} of ${matches.length} rated` : ""}</span>
-      </div>
+    <main className={`view${deckMode ? "" : " scroller"}`}>
+      <header className="largetitle">
+        <h1>Rate</h1>
+        <span className="side">{matches.length ? `${rated} of ${matches.length} rated` : ""}</span>
+      </header>
       {!!matches.length && (
-        <div className="chiprow">
-          <button className={`chip ${mode === "deck" ? "on" : ""}`} onClick={() => setMode("deck")}>
-            {unrated.length ? `Showdown · ${unrated.length} left` : "Showdown"}
+        <div className="seg" role="tablist" style={{ marginBottom: 12 }}>
+          <button role="tab" aria-selected={mode === "deck"} className={mode === "deck" ? "on" : ""} onClick={() => setMode("deck")}>
+            Showdown {!!unrated.length && <span className="n">{unrated.length}</span>}
           </button>
-          <button className={`chip ${mode === "all" ? "on" : ""}`} onClick={() => setMode("all")}>
-            All ratings ({rated})
+          <button role="tab" aria-selected={mode === "all"} className={mode === "all" ? "on" : ""} onClick={() => setMode("all")}>
+            All ratings <span className="n">{rated}</span>
           </button>
         </div>
       )}
@@ -249,12 +348,12 @@ export function RateView({
         <>
           <div className="deck">
             {!matches.length ? (
-              <Empty title="No matches to rate yet" text="Names you both swipe right on show up here for the showdown." action={["Start swiping", () => go("swipe")]} />
+              <Empty title="Nothing to rate yet" text="Names you both swipe right on show up here for the showdown." action={["Start swiping", () => go("swipe")]} />
             ) : !q.length ? (
               <Empty
-                title="Showdown complete!"
-                text={`You've rated every match. Names you and ${partnerName} both rate highly make the final shortlist.`}
-                action={["See final shortlist", () => go("final")]}
+                title="Showdown done"
+                text={`You've rated every match. Names you and ${partnerName} both rate highly make the shortlist.`}
+                action={["See the shortlist", () => go("final")]}
               />
             ) : (
               q
@@ -264,7 +363,8 @@ export function RateView({
                     key={n.id}
                     ref={i === 0 ? cardRef : undefined}
                     className={`card${i === 0 ? " top" : ""}`}
-                    style={{ cursor: "default", transform: i ? "translateY(12px) scale(.955)" : undefined, zIndex: 10 - i }}
+                    style={{ cursor: "default", transform: i ? "translateY(10px) scale(.96)" : undefined, zIndex: 10 - i }}
+                    aria-hidden={i > 0}
                   >
                     <CardFace n={n} extra={i === 0 ? <div className="rstamp" ref={stampRef} /> : undefined} />
                   </div>
@@ -273,8 +373,8 @@ export function RateView({
             )}
           </div>
           {!!q.length && (
-            <div>
-              <div className="bigstars" onPointerLeave={() => !busy.current && setHover(0)}>
+            <div style={{ flex: "none" }}>
+              <div className="bigstars" role="group" aria-label="Your rating" onPointerLeave={() => !busy.current && setHover(0)}>
                 {[1, 2, 3, 4, 5].map((k) => (
                   <button
                     key={k}
@@ -289,44 +389,46 @@ export function RateView({
               </div>
               <div className="ratectl">
                 <button className="ctlbtn" disabled={!history.length} onClick={undo}>
-                  ↶ Undo
+                  <UndoIcon size={17} /> Undo
                 </button>
-                <span>Not keen · · · Love it</span>
+                <span className="scale" aria-hidden>
+                  Not keen <i /> Love it
+                </span>
                 <button className="ctlbtn" disabled={q.length < 2} onClick={skip}>
-                  Skip ›
+                  Skip
                 </button>
               </div>
             </div>
           )}
         </>
       ) : (
-        <div className="list">
+        <div className="rows" style={{ marginTop: 0 }}>
           {[...matches]
             .sort((a, b) => (ratings[b.id]?.me ?? 0) - (ratings[a.id]?.me ?? 0))
             .map((n) => {
               const r = ratings[n.id] ?? {};
               return (
                 <div className="item rate" key={n.id}>
-                  <span className="dot" style={{ background: G[n.gender].c, marginTop: 10 }} />
                   <div className="info">
                     <div className="nm">{n.name}</div>
+                    <div className="stars" role="group" aria-label={`Your rating for ${n.name}`}>
+                      {[1, 2, 3, 4, 5].map((k) => (
+                        <button
+                          key={k}
+                          className={`star ${k <= (r.me ?? 0) ? "on" : ""}`}
+                          aria-label={`${k} star${k > 1 ? "s" : ""}`}
+                          aria-pressed={k <= (r.me ?? 0)}
+                          onClick={() => {
+                            haptic(4);
+                            onRate(n, r.me === k ? null : k);
+                          }}
+                        >
+                          ★
+                        </button>
+                      ))}
+                    </div>
                     <div className="whostars">
-                      <span>You</span>
-                      <span className="stars">
-                        {[1, 2, 3, 4, 5].map((k) => (
-                          <button
-                            key={k}
-                            className={`star ${k <= (r.me ?? 0) ? "on" : ""}`}
-                            aria-label={`${k} star${k > 1 ? "s" : ""}`}
-                            onClick={() => onRate(n, r.me === k ? null : k)}
-                          >
-                            ★
-                          </button>
-                        ))}
-                      </span>
-                      <span>
-                        {partnerName}: {r.partner ? <span className="mini">{stars(r.partner)}</span> : "not rated yet"}
-                      </span>
+                      {firstName(partnerName)}: {r.partner ? <span className="mini">{stars(r.partner)}</span> : "not rated yet"}
                     </div>
                   </div>
                   <SpeakButton n={n} small />
@@ -366,49 +468,38 @@ export function FinalView({
   const items = finalNames(matches, ratings, min);
   const waiting = matches.filter((n) => ratings[n.id]?.me && !ratings[n.id]?.partner).length;
   const mine = matches.filter((n) => !ratings[n.id]?.me).length;
+  const listText = () =>
+    items.map(({ n, r }, i) => `${i + 1}. ${n.name}: you ${stars(r.me)}, ${firstName(partnerName)} ${stars(r.partner)}${n.pron ? ` (/${n.pron}/)` : ""}${n.meaning ? `. ${n.meaning}` : ""}`).join("\n");
   return (
-    <main className="view">
-      <div className="listhead">
-        <h2>Final shortlist</h2>
-        {!!items.length && (
-          <button
-            className="iconbtn"
-            onClick={() =>
-              copy(
-                items.map(({ n, r }, i) => `${i + 1}. ${n.name} — you ${stars(r.me)}, ${partnerName} ${stars(r.partner)}${n.pron ? ` (/${n.pron}/)` : ""}${n.meaning ? `: ${n.meaning}` : ""}`).join("\n"),
-                toast,
-                "Final shortlist"
-              )
-            }
-          >
-            Copy list
-          </button>
-        )}
-      </div>
-      <div className="chiprow">
+    <main className="view scroller">
+      <header className="largetitle">
+        <h1>Shortlist</h1>
+        {!!items.length && <ShareButton onClick={() => shareList("Our shortlist", listText(), toast)} />}
+      </header>
+      <div className="seg" role="radiogroup" aria-label="Which names make the shortlist">
         {[
           [5, "Both 5★"],
-          [4, "Avg 4★ and up"],
-          [3, "Avg 3★ and up"],
+          [4, "Avg 4★+"],
+          [3, "Avg 3★+"],
         ].map(([k, l]) => (
-          <button key={k} className={`chip ${k === min ? "on" : ""}`} onClick={() => onMin(k as number)}>
+          <button key={k} role="radio" aria-checked={k === min} className={k === min ? "on" : ""} onClick={() => onMin(k as number)}>
             {l}
           </button>
         ))}
       </div>
-      <div className="list">
-        {!items.length ? (
-          <Empty
-            title="Nothing here yet"
-            text={
-              matches.length
-                ? `Matches you both rate ${min === 5 ? "5★" : `${min}★ or higher on average`} appear here.${mine ? ` You have ${mine} still to rate.` : ""}${waiting ? ` ${partnerName} hasn't rated ${waiting} yet.` : ""}`
-                : "Match some names first, then rate them."
-            }
-            action={mine ? ["Rate names", () => go("rate")] : matches.length ? undefined : ["Start swiping", () => go("swipe")]}
-          />
-        ) : (
-          items.map(({ n, r }, i) => (
+      {!items.length ? (
+        <Empty
+          title="Nothing here yet"
+          text={
+            matches.length
+              ? `Matches you both rate ${min === 5 ? "5★" : `${min}★ or higher on average`} appear here.${mine ? ` You have ${mine} still to rate.` : ""}${waiting ? ` ${firstName(partnerName)} hasn't rated ${waiting} yet.` : ""}`
+              : "Match some names first, then rate them."
+          }
+          action={mine ? ["Rate names", () => go("rate")] : matches.length ? undefined : ["Start swiping", () => go("swipe")]}
+        />
+      ) : (
+        <div className="rows">
+          {items.map(({ n, r }, i) => (
             <div className="item" key={n.id}>
               <span className="rank">{i + 1}</span>
               <div className="info">
@@ -425,9 +516,9 @@ export function FinalView({
               </div>
               <SpeakButton n={n} small />
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </main>
   );
 }

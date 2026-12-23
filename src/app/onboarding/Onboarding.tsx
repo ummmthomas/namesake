@@ -6,6 +6,8 @@ import { firstName } from "@/lib/types";
 import Avatar from "@/components/Avatar";
 import PartnerPicker, { type Picked } from "@/components/PartnerPicker";
 import InviteShare from "@/components/InviteShare";
+import Brand from "@/components/Brand";
+import { ChevronLeft } from "@/components/icons";
 
 type Step = "welcome" | "invite" | "name" | "share";
 interface Invite {
@@ -77,11 +79,13 @@ export default function Onboarding({
 
   return (
     <div className="page">
-      <div className="brand">Name<span>sake</span></div>
-      <div className="steps" aria-hidden>
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} className={i <= stepIndex ? "on" : ""} />
-        ))}
+      <div className="navrow" style={{ marginBottom: 14 }}>
+        <Brand />
+        <div className="steps" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={stepIndex + 1} aria-label="Setup progress">
+          {[0, 1, 2, 3].map((i) => (
+            <i key={i} className={i <= stepIndex ? "on" : ""} />
+          ))}
+        </div>
       </div>
 
       {step === "welcome" && (
@@ -110,8 +114,8 @@ export default function Onboarding({
                   <small>to pick baby names together</small>
                 </div>
               </div>
-              <div className="rowc">
-                <button className="btn" style={{ flex: 1 }} disabled={busy} onClick={() => accept(i.token)}>
+              <div className="btnstack">
+                <button className="btn yes" disabled={busy} onClick={() => accept(i.token)}>
                   Accept and pair up
                 </button>
                 <button className="btn ghost" disabled={busy} onClick={() => decline(i.token)}>
@@ -133,7 +137,7 @@ export default function Onboarding({
             <h2>Got an invite link?</h2>
             <p>Paste the link your partner sent you.</p>
             <div className="stack">
-              <input className="field" placeholder="https://…/invite/…" value={linkInput} onChange={(e) => setLinkInput(e.target.value)} />
+              <input className="field" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="Paste the link here" value={linkInput} onChange={(e) => setLinkInput(e.target.value)} />
               <button
                 className="btn ghost block"
                 disabled={!/invite\/[\w-]+/.test(linkInput)}
@@ -160,8 +164,8 @@ export default function Onboarding({
             }}
           />
           {(hasPairs || startStep === "welcome") && (
-            <button className="restore muted" style={{ marginTop: 12, width: "100%" }} onClick={() => (hasPairs ? router.push("/app") : setStep("welcome"))}>
-              ‹ Back
+            <button className="textbtn muted" style={{ marginTop: 8 }} onClick={() => (hasPairs ? router.push("/app") : setStep("welcome"))}>
+              <ChevronLeft size={18} /> Back
             </button>
           )}
         </div>
@@ -182,8 +186,8 @@ export default function Onboarding({
             <button className="btn block" disabled={busy} onClick={createPairAndInvite}>
               {busy ? "Setting up…" : "Create invite"}
             </button>
-            <button className="restore muted" onClick={() => setStep("invite")}>
-              ‹ Choose someone else
+            <button className="textbtn muted" onClick={() => setStep("invite")}>
+              <ChevronLeft size={18} /> Choose someone else
             </button>
           </div>
           {err && <p className="err">{err}</p>}

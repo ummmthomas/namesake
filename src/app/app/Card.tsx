@@ -1,7 +1,8 @@
 "use client";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { G, type Geo, type NameCard, type Popularity } from "@/lib/types";
 import { speak, spokenText, stopSpeaking } from "@/lib/speech";
+import { SpeakerIcon } from "@/components/icons";
 
 // ---------------------------------------------------------------- shared UI context
 interface Ctx {
@@ -19,8 +20,7 @@ export function SpeakButton({ n, small }: { n: NameCard; small?: boolean }) {
   const [playing, setPlaying] = useState(false);
   return (
     <button
-      className={`speak${playing ? " playing" : ""}`}
-      style={small ? { width: 34, height: 34 } : undefined}
+      className={`speak${small ? " sm" : ""}${playing ? " playing" : ""}`}
       aria-label={`Hear ${n.name}`}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
@@ -36,10 +36,7 @@ export function SpeakButton({ n, small }: { n: NameCard; small?: boolean }) {
         speak(spokenText(n), () => setPlaying(false), toast);
       }}
     >
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M4 9v6h4l5 4V5L8 9H4z" />
-        <path d="M16 8.5a4.5 4.5 0 010 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
+      <SpeakerIcon size={small ? 17 : 20} />
     </button>
   );
 }
@@ -75,12 +72,12 @@ function PopRows({ pop, color, max = 3 }: { pop: Popularity[]; color: string; ma
         <div className="row" key={p.geo}>
           <span>{geos[p.geo]?.flag}</span>
           <span>
-            <b>#{p.best}</b> <span className="muted">in {geos[p.geo]?.label ?? p.geo} · {p.best_year}</span>
+            <b>#{p.best}</b> <span className="muted">in {geos[p.geo]?.label ?? p.geo}, {p.best_year}</span>
           </span>
           {p.trend && <Sparkline trend={p.trend} color={color} />}
         </div>
       ))}
-      {pop.length > max && <div className="row muted">+ charted in {pop.length - max} more</div>}
+      {pop.length > max && <div className="row muted">Also charted in {pop.length - max} more</div>}
     </div>
   );
 }
@@ -95,8 +92,8 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
       <div className="initial" style={{ color: g.c }}>
         {n.name[0]}
       </div>
-      <div className="stamp yes">YES</div>
-      <div className="stamp no">NOPE</div>
+      <div className="stamp yes">Yes!</div>
+      <div className="stamp no">Nope</div>
       <div className="pills">
         <span className="pill" style={{ color: g.c }}>
           {g.label}
@@ -105,7 +102,7 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
         {!n.origin && n.best_rank && n.best_rank <= 100 && <span className="pill">Top 100</span>}
       </div>
       <div className="cbody">
-        <h1 className="name">{n.name}</h1>
+        <h1 className="name" style={{ "--len": n.name.length } as CSSProperties}>{n.name}</h1>
         <div className="pron">
           {n.pron && (
             <span className="txt">
@@ -124,8 +121,8 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
         )}
         {n.origin && (
           <>
-            <dt>Origin</dt>
-            <dd>{n.origin}</dd>
+            <dt className="origin">Origin</dt>
+            <dd className="origin">{n.origin}</dd>
           </>
         )}
         <dt>Popular</dt>

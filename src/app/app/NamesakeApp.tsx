@@ -1,6 +1,8 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { haptic } from "@/lib/haptics";
+import { DeckIcon, GearIcon, MatchesIcon, RibbonIcon, StarIcon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -151,6 +153,7 @@ export default function NamesakeApp({
         if (!data) return;
         const [n] = await withPopularity([data as NameCard]);
         setMatches((m) => (m.some((x) => x.id === n.id) ? m : [n, ...m]));
+        haptic([18, 60, 18, 60, 30]);
         setCelebrate(n);
       })
       // Realtime can't filter DELETE events, so those arrive unfiltered: the old row carries
@@ -248,51 +251,34 @@ export default function NamesakeApp({
   // ---------------------------------------------------------- render
   const unrated = matches.filter((n) => !ratings[n.id]?.me).length;
   const finals = finalNames(matches, ratings, prefs.final_min).length;
-  const gs = prefs.genders.length === 3 ? "All genders" : prefs.genders.map((g) => ({ f: "Girls", m: "Boys", u: "Unisex" })[g]).join(" + ");
-  const places = prefs.geos === null ? (geos.length ? "everywhere" : "") : prefs.geos.length ? prefs.geos.map((g) => geoMap[g]?.label ?? g).slice(0, 2).join(", ") + (prefs.geos.length > 2 ? ` +${prefs.geos.length - 2}` : "") : "";
-  const summary = [gs, places && `top ${prefs.max_rank} ${places}`, `${remaining.toLocaleString()} left`].filter(Boolean).join(" · ");
+  const gs = prefs.genders.length === 3 ? "All names" : prefs.genders.map((g) => ({ f: "Girls", m: "Boys", u: "Unisex" })[g]).join(" & ");
+  const places = prefs.geos === null ? (geos.length ? "everywhere" : "") : prefs.geos.length ? "in " + prefs.geos.map((g) => geoMap[g]?.label ?? g).slice(0, 2).join(", ") + (prefs.geos.length > 2 ? ` +${prefs.geos.length - 2}` : "") : "";
+  const filters = places ? `${gs}, top ${prefs.max_rank} ${places}` : gs;
+  const left = loadingDeck ? "" : `${remaining.toLocaleString()} left`;
+
+  const tabs: { id: View; label: string; Icon: typeof DeckIcon; badge?: number; tone?: string }[] = [
+    { id: "swipe", label: "Swipe", Icon: DeckIcon },
+    { id: "matches", label: "Matches", Icon: MatchesIcon, badge: matches.length },
+    { id: "rate", label: "Rate", Icon: StarIcon, badge: unrated, tone: "soft" },
+    { id: "final", label: "Shortlist", Icon: RibbonIcon, badge: finals, tone: "gold" },
+  ];
 
   return (
     <UICtx.Provider value={{ geos: geoMap, toast }}>
-      <div className="shell app">
-        <header className="top">
+      <div className="app">
+        <header className="topbar">
           <PairSwitcher me={me} pairs={pairs} active={pair} onSwitch={switchPair} />
-          <div className="toprow">
-            <button className="iconbtn" onClick={() => setSheet(true)} aria-label="Filters">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M4 6h16M7 12h10M10 18h4" />
-              </svg>
-              Filters
-            </button>
-            <Link className="iconbtn round" href="/settings" aria-label="Settings">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
-              </svg>
-            </Link>
-          </div>
+          <Link className="iconbtn" href="/settings" aria-label="Settings">
+            <GearIcon size={22} />
+          </Link>
         </header>
-
-        <nav className="tabs">
-          <button className={view === "swipe" ? "on" : ""} onClick={() => setView("swipe")}>
-            Swipe
-          </button>
-          <button className={view === "matches" ? "on" : ""} onClick={() => setView("matches")}>
-            Matches<span className="badge">{matches.length}</span>
-          </button>
-          <button className={view === "rate" ? "on" : ""} onClick={() => setView("rate")}>
-            Rate{!!unrated && <span className="badge soft">{unrated}</span>}
-          </button>
-          <button className={view === "final" ? "on" : ""} onClick={() => setView("final")}>
-            Final<span className="badge gold">{finals}</span>
-          </button>
-        </nav>
 
         {view === "swipe" && (
           <SwipeView
             queue={queue}
             loading={loadingDeck}
-            summary={summary}
+            filters={filters}
+            left={left}
             canUndo={history.length > 0}
             onDecide={decide}
             onUndo={undo}
@@ -319,32 +305,52 @@ export default function NamesakeApp({
           />
         )}
 
+        <nav className="tabbar" aria-label="Sections">
+          {tabs.map(({ id, label, Icon, badge, tone }) => (
+            <button
+              key={id}
+              className={view === id ? "on" : ""}
+              aria-current={view === id ? "page" : undefined}
+              onClick={() => {
+                if (view !== id) haptic(4);
+                setView(id);
+              }}
+            >
+              <Icon size={26} on={view === id} />
+              {label}
+              {!!badge && <span className={`badge${tone ? " " + tone : ""}`}>{badge}</span>}
+            </button>
+          ))}
+        </nav>
+
         <FilterSheet open={sheet} prefs={prefs} geos={geos} origins={origins} onClose={() => setSheet(false)} onApply={savePrefs} />
-        <div className={`toast${toastMsg ? " show" : ""}`}>{toastMsg}</div>
+        <div className={`toast${toastMsg ? " show" : ""}`} role="status" aria-live="polite">
+          {toastMsg}
+        </div>
 
         {celebrate && (
-          <div className="match" onClick={() => setCelebrate(null)}>
-            <div className="box" onClick={(e) => e.stopPropagation()}>
+          <div className="match" role="dialog" aria-modal="true" aria-label={`It's a match: ${celebrate.name}`}>
+            <div className="top">
               <div className="kicker">It&apos;s a match</div>
-              <div className="big">{celebrate.name}</div>
-              <p className="muted">You and {partnerName} both love this one.</p>
-              <div className="card" style={{ position: "relative", height: 320, margin: "14px 0", textAlign: "left", cursor: "default" }}>
-                <CardFace n={celebrate} />
-              </div>
-              <div className="rowc">
-                <button className="btn" onClick={() => setCelebrate(null)}>
-                  Keep swiping
-                </button>
-                <button
-                  className="btn ghost"
-                  onClick={() => {
-                    setCelebrate(null);
-                    setView("rate");
-                  }}
-                >
-                  Rate it
-                </button>
-              </div>
+              <div className="big" style={{ "--len": celebrate.name.length } as CSSProperties}>{celebrate.name}</div>
+              <p>You and {partnerName} both love this one.</p>
+            </div>
+            <div className="card">
+              <CardFace n={celebrate} />
+            </div>
+            <div className="btnstack">
+              <button
+                className="btn"
+                onClick={() => {
+                  setCelebrate(null);
+                  setView("rate");
+                }}
+              >
+                Rate it now
+              </button>
+              <button className="btn ghost" onClick={() => setCelebrate(null)}>
+                Keep swiping
+              </button>
             </div>
           </div>
         )}

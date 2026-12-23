@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { pairLabel, type PairView } from "@/lib/types";
 import Avatar from "@/components/Avatar";
+import Sheet from "@/components/Sheet";
+import { CheckIcon, ChevronDown, GearIcon, PlusIcon } from "@/components/icons";
 
 export function PairAvatars({ me, pair }: { me: { name: string; avatar: string | null }; pair: PairView }) {
   return (
@@ -25,49 +27,50 @@ export default function PairSwitcher({
   onSwitch: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const close = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, []);
   return (
-    <div className="pairsw" ref={ref}>
-      <button className="pairbtn" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
+    <>
+      <button className="pairbtn" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
         <PairAvatars me={me} pair={active} />
         <span className="lbl">{pairLabel(active)}</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <ChevronDown size={14} />
       </button>
-      {open && (
-        <div className="menu" role="menu">
+      <Sheet open={open} onClose={() => setOpen(false)} label="Switch pair" title="Your pairs">
+        <div className="menu">
           {pairs.map((p) => (
             <button
               key={p.id}
-              role="menuitem"
-              className={p.id === active.id ? "on" : ""}
+              aria-current={p.id === active.id}
               onClick={() => {
                 setOpen(false);
                 if (p.id !== active.id) onSwitch(p.id);
               }}
             >
               <PairAvatars me={me} pair={p} />
-              <span>
+              <span className="grow">
                 {pairLabel(p)}
                 {!p.partner && <small>{p.invite ? "Invite sent" : "No partner yet"}</small>}
               </span>
+              {p.id === active.id && <CheckIcon size={20} className="tick" />}
             </button>
           ))}
-          <hr />
-          <Link href="/onboarding?new=1" role="menuitem">
-            <span className="av ghost">+</span> Start a new pair
+        </div>
+        <div className="menugap" />
+        <div className="menu">
+          <Link href="/onboarding?new=1">
+            <span className="ico">
+              <PlusIcon size={18} />
+            </span>
+            <span className="grow">Start a new pair</span>
           </Link>
-          <Link href="/settings" role="menuitem">
-            <span className="av ghost">⚙</span> Settings
+          <Link href="/settings">
+            <span className="ico">
+              <GearIcon size={18} />
+            </span>
+            <span className="grow">Settings</span>
           </Link>
         </div>
-      )}
-    </div>
+        <div className="menugap" />
+      </Sheet>
+    </>
   );
 }

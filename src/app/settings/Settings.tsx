@@ -9,37 +9,31 @@ import { useClientValue } from "@/lib/use-client-value";
 import Avatar from "@/components/Avatar";
 import InviteShare from "@/components/InviteShare";
 import { PairAvatars } from "../app/PairSwitcher";
+import { ActionSheet } from "@/components/Sheet";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 
 type Me = { id: string; name: string; email: string; avatar: string | null; voice: string };
 type Stats = Record<string, { swipes: number; likes: number; ratings: number }>;
 
-/** A button that needs a second tap within 4 seconds to run. */
-function ConfirmButton({ label, confirm, onConfirm, ghost }: { label: string; confirm: string; onConfirm: () => Promise<void>; ghost?: boolean }) {
-  const [armed, setArmed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!armed) return;
-    const t = setTimeout(() => setArmed(false), 4000);
-    return () => clearTimeout(t);
-  }, [armed]);
-  return (
-    <button
-      className={`btn ${armed || !ghost ? "danger" : "dangerghost"}`}
-      disabled={busy}
-      onClick={async () => {
-        if (!armed) return setArmed(true);
-        setBusy(true);
-        await onConfirm();
-        setBusy(false);
-        setArmed(false);
-      }}
-    >
-      {busy ? "Working…" : armed ? confirm : label}
-    </button>
-  );
-}
+const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
-function PairPanel({ me, pair, stats, onChanged, toast }: { me: Me; pair: PairView; stats: Stats[string]; onChanged: () => void; toast: (m: string) => void }) {
+type Confirm = { title: string; message: string; label: string; run: () => Promise<void> | void } | null;
+
+function PairSection({
+  me,
+  pair,
+  stats,
+  onChanged,
+  toast,
+  confirm,
+}: {
+  me: Me;
+  pair: PairView;
+  stats: Stats[string];
+  onChanged: () => void;
+  toast: (m: string) => void;
+  confirm: (c: Confirm) => void;
+}) {
   const sb = supabaseBrowser();
   const [name, setName] = useState(pair.name ?? "");
   const [invite, setInvite] = useState(pair.invite);
@@ -53,50 +47,65 @@ function PairPanel({ me, pair, stats, onChanged, toast }: { me: Me; pair: PairVi
       onChanged();
     }
   };
+  const saveName = () => {
+    if (name === (pair.name ?? "")) return;
+    void run(() => sb.from("pairs").update({ name: name.trim() || null }).eq("id", pair.id), "Pair renamed");
+  };
 
   return (
-    <div className="panel">
-      <div className="prow" style={{ marginBottom: 12 }}>
-        <PairAvatars me={{ name: me.name, avatar: me.avatar }} pair={pair} />
-        <div className="grow">
-          <b>{pairLabel(pair)}</b>
-          <small>
-            {partner ? `Paired with ${pair.partner!.display_name}` : invite ? `Invite sent${invite.invitee_name ? ` to ${invite.invitee_name}` : ""}` : "No partner yet"} · {stats.swipes} swipes, {stats.likes} likes
-          </small>
+    <>
+      <div className="group">
+        <div className="cell" style={{ paddingTop: 12, paddingBottom: 12 }}>
+          <PairAvatars me={{ name: me.name, avatar: me.avatar }} pair={pair} />
+          <div className="grow">
+            <b>{pairLabel(pair)}</b>
+            <small>
+              {partner ? `Paired with ${pair.partner!.display_name}` : invite ? `Invite sent${invite.invitee_name ? ` to ${invite.invitee_name}` : ""}` : "No partner yet"}.{" "}
+              {count(stats.swipes, "swipe")}, {count(stats.likes, "like")}
+            </small>
+          </div>
         </div>
-      </div>
-
-      <div className="stack">
-        <div className="rowc" style={{ flexWrap: "nowrap" }}>
-          <input className="field" value={name} placeholder="Name this pair (optional)" maxLength={40} onChange={(e) => setName(e.target.value)} />
-          <button
-            className="btn ghost"
-            disabled={name === (pair.name ?? "")}
-            onClick={() => run(() => sb.from("pairs").update({ name: name.trim() || null }).eq("id", pair.id), "Pair renamed")}
-          >
-            Save
-          </button>
-        </div>
-
+        <label className="cell">
+          <span>Pair name</span>
+          <input
+            className="inline"
+            value={name}
+            placeholder="Optional"
+            maxLength={40}
+            enterKeyHint="done"
+            onChange={(e) => setName(e.target.value)}
+            onBlur={saveName}
+            onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          />
+        </label>
         {!pair.partner &&
           (invite ? (
             <>
-              <InviteShare token={invite.token} inviteeName={invite.invitee_name} inviteeEmail={invite.invitee_email} myName={me.name} />
+              <div className="pad">
+                <InviteShare token={invite.token} inviteeName={invite.invitee_name} inviteeEmail={invite.invitee_email} myName={me.name} />
+              </div>
               <button
-                className="restore muted"
-                onClick={async () => {
-                  const { error } = await sb.from("invites").delete().eq("token", invite.token);
-                  if (error) return toast(error.message);
-                  setInvite(null);
-                  toast("Invite cancelled. The old link no longer works.");
-                }}
+                className="cell danger"
+                onClick={() =>
+                  confirm({
+                    title: "Cancel this invite?",
+                    message: "The link you sent will stop working. You can create a new one afterwards.",
+                    label: "Cancel invite",
+                    run: async () => {
+                      const { error } = await sb.from("invites").delete().eq("token", invite.token);
+                      if (error) return toast(error.message);
+                      setInvite(null);
+                      toast("Invite cancelled");
+                    },
+                  })
+                }
               >
-                Cancel this invite
+                Cancel invite
               </button>
             </>
           ) : (
             <button
-              className="btn block"
+              className="cell action"
               onClick={async () => {
                 const { data, error } = await sb.rpc("create_invite", { p_pair: pair.id });
                 if (error) return toast(error.message);
@@ -108,40 +117,61 @@ function PairPanel({ me, pair, stats, onChanged, toast }: { me: Me; pair: PairVi
           ))}
       </div>
 
-      <div className="dangerzone">
-        <h4>Danger zone</h4>
-        <div className="drow">
-          <div>
-            <b>Reset passes</b>
-            <p>See the names you swiped left on again. Your likes and matches stay.</p>
-          </div>
-          <ConfirmButton ghost label="Reset" confirm="Tap to confirm" onConfirm={() => run(() => sb.rpc("reset_my_swipes", { p_pair: pair.id, p_keep_likes: true }), "Passes reset")} />
-        </div>
-        <div className="drow">
-          <div>
-            <b>Reset my ratings</b>
-            <p>Clear your {stats.ratings} star ratings in this pair. {partner ? `${partner}'s stay.` : ""}</p>
-          </div>
-          <ConfirmButton ghost label="Reset" confirm="Tap to confirm" onConfirm={() => run(() => sb.rpc("reset_my_ratings", { p_pair: pair.id }), "Ratings cleared")} />
-        </div>
-        <div className="drow">
-          <div>
-            <b>Reset all my swipes</b>
-            <p>
-              Delete all {stats.swipes} of your swipes in this pair, likes included, and start over. Matches with {partner ?? "your partner"} will disappear. This can&apos;t be undone.
-            </p>
-          </div>
-          <ConfirmButton ghost label="Reset all" confirm="Tap to confirm" onConfirm={() => run(() => sb.rpc("reset_my_swipes", { p_pair: pair.id, p_keep_likes: false }), "All swipes reset")} />
-        </div>
-        <div className="drow">
-          <div>
-            <b>Leave this pair</b>
-            <p>Deletes your swipes and ratings here and unpairs you{partner ? ` from ${partner}` : ""}. This can&apos;t be undone.</p>
-          </div>
-          <ConfirmButton label="Leave" confirm="Tap to leave" onConfirm={() => run(() => sb.rpc("leave_pair", { p_pair: pair.id }), "You left the pair")} />
-        </div>
+      <div className="group">
+        <button
+          className="cell danger"
+          onClick={() =>
+            confirm({
+              title: "Reset passes?",
+              message: "Names you swiped left on will come back. Your likes and matches stay.",
+              label: "Reset passes",
+              run: () => run(() => sb.rpc("reset_my_swipes", { p_pair: pair.id, p_keep_likes: true }), "Passes reset"),
+            })
+          }
+        >
+          Reset passes
+        </button>
+        <button
+          className="cell danger"
+          onClick={() =>
+            confirm({
+              title: "Reset your ratings?",
+              message: `Clears your ${count(stats.ratings, "star rating")} in this pair.${partner ? ` ${partner}'s stay.` : ""}`,
+              label: "Reset my ratings",
+              run: () => run(() => sb.rpc("reset_my_ratings", { p_pair: pair.id }), "Ratings cleared"),
+            })
+          }
+        >
+          Reset my ratings
+        </button>
+        <button
+          className="cell danger"
+          onClick={() =>
+            confirm({
+              title: "Reset all your swipes?",
+              message: `Deletes every swipe you've made in this pair (${stats.swipes}), likes included. Matches with ${partner ?? "your partner"} will disappear. This can't be undone.`,
+              label: "Reset all swipes",
+              run: () => run(() => sb.rpc("reset_my_swipes", { p_pair: pair.id, p_keep_likes: false }), "All swipes reset"),
+            })
+          }
+        >
+          Reset all my swipes
+        </button>
+        <button
+          className="cell danger"
+          onClick={() =>
+            confirm({
+              title: "Leave this pair?",
+              message: `Deletes your swipes and ratings here and unpairs you${partner ? ` from ${partner}` : ""}. This can't be undone.`,
+              label: "Leave pair",
+              run: () => run(() => sb.rpc("leave_pair", { p_pair: pair.id }), "You left the pair"),
+            })
+          }
+        >
+          Leave this pair
+        </button>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -152,11 +182,17 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voice, setVoice] = useState(me.voice);
   const [name, setName] = useState(me.name);
+  const [ask, setAsk] = useState<Confirm>(null);
+  const [asked, setAsked] = useState<Confirm>(null); // keeps the text while the sheet slides away
   const hasSpeech = useClientValue(canSpeak, false);
 
   const toast = (m: string) => {
     setToastMsg(m);
     setTimeout(() => setToastMsg(""), 2200);
+  };
+  const confirm = (c: Confirm) => {
+    setAsk(c);
+    if (c) setAsked(c);
   };
 
   useEffect(() => {
@@ -167,62 +203,55 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
     return () => speechSynthesis.removeEventListener("voiceschanged", load);
   }, []);
 
-  return (
-    <div className="page">
-      <header className="top">
-        <Link className="brand" href="/app">
-          Name<span>sake</span>
-        </Link>
-        <Link className="iconbtn" href="/app">
-          ‹ Back to names
-        </Link>
-      </header>
+  const saveName = async () => {
+    if (!name.trim() || name === me.name) return setName(name.trim() || me.name);
+    const { error } = await sb.from("profiles").update({ display_name: name.trim() }).eq("id", me.id);
+    toast(error ? error.message : "Name saved");
+    router.refresh();
+  };
 
-      <section className="sect">
-        <h3>Profile</h3>
-        <div className="panel">
-          <div className="prow" style={{ marginBottom: 12 }}>
-            <Avatar name={me.name} url={me.avatar} size="lg" />
-            <div className="grow">
-              <b>{me.name}</b>
-              <small>Signed in with Google as {me.email}</small>
-            </div>
+  return (
+    <div className="page settings">
+      <nav className="navbar">
+        <Link className="textbtn" href="/app">
+          <ChevronLeft size={22} /> Names
+        </Link>
+        <span className="title">Settings</span>
+        <span />
+      </nav>
+
+      <h3 className="ghead">Profile</h3>
+      <div className="group">
+        <div className="cell" style={{ paddingTop: 12, paddingBottom: 12 }}>
+          <Avatar name={me.name} url={me.avatar} size="lg" />
+          <div className="grow">
+            <b>{me.name}</b>
+            <small>Signed in with Google as {me.email}</small>
           </div>
-          <div className="rowc" style={{ flexWrap: "nowrap" }}>
-            <input className="field" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-label="Display name" />
-            <button
-              className="btn ghost"
-              disabled={!name.trim() || name === me.name}
-              onClick={async () => {
-                const { error } = await sb.from("profiles").update({ display_name: name.trim() }).eq("id", me.id);
-                toast(error ? error.message : "Name saved");
-                router.refresh();
-              }}
-            >
-              Save
-            </button>
-          </div>
-          <button
-            className="btn ghost block"
-            style={{ marginTop: 10 }}
-            onClick={async () => {
-              await sb.auth.signOut();
-              router.push("/");
-              router.refresh();
-            }}
-          >
-            Sign out
-          </button>
         </div>
-      </section>
+        <label className="cell">
+          <span>Your name</span>
+          <input
+            className="inline"
+            value={name}
+            maxLength={60}
+            enterKeyHint="done"
+            autoComplete="given-name"
+            onChange={(e) => setName(e.target.value)}
+            onBlur={saveName}
+            onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          />
+        </label>
+      </div>
 
       {hasSpeech && (
-        <section className="sect">
-          <h3>Pronunciation voice</h3>
-          <div className="panel">
-            <div className="rowc" style={{ flexWrap: "nowrap" }}>
+        <>
+          <h3 className="ghead">Pronunciation</h3>
+          <div className="group">
+            <label className="cell">
+              <span>Voice</span>
               <select
-                className="select"
+                className="inline"
                 value={voice}
                 onChange={async (e) => {
                   setVoice(e.target.value);
@@ -231,67 +260,97 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
                   speak("Saoirse", () => {}, toast);
                 }}
               >
-                <option value="">Automatic ({voices[0]?.name ?? "default"})</option>
+                <option value="">Automatic</option>
                 {voices.map((v) => (
                   <option key={v.voiceURI} value={v.voiceURI}>
-                    {v.name} · {v.lang}
+                    {v.name} ({v.lang})
                   </option>
                 ))}
               </select>
-              <button className="iconbtn" onClick={() => speak("seersha", () => {}, toast)}>
-                Test
-              </button>
-            </div>
-            <p className="tip">
-              Uses your device&apos;s built-in voices. On iPhone, a Premium or Enhanced English voice from Settings › Accessibility › Spoken Content › Voices sounds most natural.
-            </p>
+              <ChevronRight size={16} className="chev" />
+            </label>
+            <button className="cell action" onClick={() => speak("seersha", () => {}, toast)}>
+              Play a sample
+            </button>
           </div>
-        </section>
+          <p className="gfoot">
+            Uses your device&apos;s built-in voices. On iPhone, a Premium or Enhanced English voice from Settings › Accessibility › Spoken Content › Voices sounds most natural.
+          </p>
+        </>
       )}
 
-      <section className="sect">
-        <h3>
-          Your pairs
-          <Link href="/onboarding?new=1" style={{ color: "var(--yes)", textTransform: "none", letterSpacing: 0, fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
-            + New pair
-          </Link>
-        </h3>
-        {pairs.length ? (
-          pairs.map((p) => <PairPanel key={p.id} me={me} pair={p} stats={stats[p.id] ?? { swipes: 0, likes: 0, ratings: 0 }} toast={toast} onChanged={() => router.refresh()} />)
-        ) : (
-          <div className="panel">
-            <p>You&apos;re not in a pair right now.</p>
-            <Link className="btn block" href="/onboarding?new=1">
+      {pairs.length ? (
+        pairs.map((p, i) => (
+          <section key={p.id}>
+            {i === 0 ? (
+              <h3 className="ghead">
+                Your pairs
+                <Link className="textbtn" href="/onboarding?new=1">
+                  New pair
+                </Link>
+              </h3>
+            ) : (
+              <div className="ghead" aria-hidden />
+            )}
+            <PairSection me={me} pair={p} stats={stats[p.id] ?? { swipes: 0, likes: 0, ratings: 0 }} toast={toast} confirm={confirm} onChanged={() => router.refresh()} />
+          </section>
+        ))
+      ) : (
+        <>
+          <h3 className="ghead">Your pairs</h3>
+          <div className="group">
+            <div className="cell">
+              <span className="muted">You&apos;re not in a pair right now.</span>
+            </div>
+            <Link className="cell action" href="/onboarding?new=1">
               Start a pair
             </Link>
           </div>
-        )}
-      </section>
+        </>
+      )}
 
-      <section className="sect">
-        <h3>Account</h3>
-        <div className="dangerzone" style={{ marginTop: 0 }}>
-          <h4>Danger zone</h4>
-          <div className="drow">
-            <div>
-              <b>Delete my account</b>
-              <p>Removes you from every pair and permanently deletes your profile, swipes and ratings. This can&apos;t be undone.</p>
-            </div>
-            <ConfirmButton
-              label="Delete"
-              confirm="Tap to delete"
-              onConfirm={async () => {
+      <h3 className="ghead">Account</h3>
+      <div className="group">
+        <button
+          className="cell"
+          onClick={async () => {
+            await sb.auth.signOut();
+            router.push("/");
+            router.refresh();
+          }}
+        >
+          Sign out
+        </button>
+        <button
+          className="cell danger"
+          onClick={() =>
+            confirm({
+              title: "Delete your account?",
+              message: "Removes you from every pair and permanently deletes your profile, swipes and ratings. This can't be undone.",
+              label: "Delete account",
+              run: async () => {
                 const res = await fetch("/api/account", { method: "DELETE" });
                 if (!res.ok) return toast(((await res.json()) as { error?: string }).error ?? "Couldn't delete account");
                 router.push("/");
                 router.refresh();
-              }}
-            />
-          </div>
-        </div>
-      </section>
+              },
+            })
+          }
+        >
+          Delete my account
+        </button>
+      </div>
 
-      <div className={`toast${toastMsg ? " show" : ""}`}>{toastMsg}</div>
+      <ActionSheet
+        open={!!ask}
+        title={asked?.title}
+        message={asked?.message}
+        actions={asked ? [{ label: asked.label, destructive: true, onSelect: asked.run }] : []}
+        onClose={() => setAsk(null)}
+      />
+      <div className={`toast${toastMsg ? " show" : ""}`} role="status" aria-live="polite">
+        {toastMsg}
+      </div>
     </div>
   );
 }
