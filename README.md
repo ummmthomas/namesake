@@ -5,8 +5,8 @@ swipe right on the same name it's a match. Rate your matches, and the names you 
 most make the final shortlist.
 
 - **Google sign-in** (Supabase Auth) gives everyone a profile; swipes, ratings and filters are saved to it.
-- **Pairs.** During onboarding you either invite someone, picking them from your Google
-  Contacts, your phone's contacts or by typing an email, or you accept an invite someone
+- **Pairs.** During onboarding you either invite someone, by typing their name and email
+  or from your phone's contacts where the browser allows it, or you accept an invite someone
   sent you (by link, or waiting for you when you sign in with the invited email).
 - **Several pairs per person.** Switch between them from the header, e.g. one with your
   partner and one with your sister. Every pair has its own swipes, matches and ratings.
@@ -38,19 +38,12 @@ Stack: Next.js 16 (App Router), Supabase (Postgres + RLS, Auth, Realtime).
    **OAuth client ID** of type *Web application*.
    - Authorised JavaScript origins: `http://localhost:3000` and your production URL.
    - Authorised redirect URI: `https://YOUR-PROJECT.supabase.co/auth/v1/callback`.
-2. Enable the **People API** for the project (used to pick your partner from Google Contacts).
-3. On the OAuth consent screen, add the scopes `…/auth/contacts.readonly` and
-   `…/auth/contacts.other.readonly`. These are sensitive scopes: while the app is in
-   *Testing*, add yourself and your partner as test users. Publishing the app for everyone
-   requires Google's verification.
-4. In Supabase, go to **Authentication › Sign In / Providers › Google**. Turn it on and paste
+2. In Supabase, go to **Authentication › Sign In / Providers › Google**. Turn it on and paste
    the client ID and secret.
-5. In Supabase, go to **Authentication › URL Configuration**. Set the Site URL, and add
+3. In Supabase, go to **Authentication › URL Configuration**. Set the Site URL, and add
    `http://localhost:3000/auth/callback` and `https://YOUR-DOMAIN/auth/callback` to the redirect URLs.
 
-Sign-in only asks for name, email and photo. The contacts permission is asked for separately,
-and only when someone taps **Choose from Google Contacts**. The Google access token stays in an
-httpOnly cookie scoped to `/api/contacts` for 50 minutes and never reaches the page.
+Sign-in only asks for name, email and photo.
 
 ### 3. Names data
 

@@ -2,27 +2,20 @@
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
-export const CONTACT_SCOPES = [
-  "https://www.googleapis.com/auth/contacts.readonly",
-  "https://www.googleapis.com/auth/contacts.other.readonly",
-].join(" ");
-
-/** Starts Google sign-in. With `contacts`, also asks to read the person's Google contacts. */
-export async function signInWithGoogle(next: string, contacts = false) {
+/** Starts Google sign-in. */
+async function signInWithGoogle(next: string) {
   const params = new URLSearchParams({ next });
-  if (contacts) params.set("contacts", "1");
   const { error } = await supabaseBrowser().auth.signInWithOAuth({
     provider: "google",
     options: {
       redirectTo: `${location.origin}/auth/callback?${params}`,
-      scopes: contacts ? CONTACT_SCOPES : undefined,
-      queryParams: contacts ? { prompt: "consent", include_granted_scopes: "true" } : { prompt: "select_account" },
+      queryParams: { prompt: "select_account" },
     },
   });
   if (error) throw error;
 }
 
-export function GoogleLogo() {
+function GoogleLogo() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden>
       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
