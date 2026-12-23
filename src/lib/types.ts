@@ -22,6 +22,12 @@ export interface Popularity {
   trend?: [number, number][];
 }
 
+/** A personal recommendation: who put the name in this pair's deck, and why. */
+export interface Rec {
+  by: string | null;
+  note: string | null;
+}
+
 export interface NameCard {
   id: string;
   name: string;
@@ -35,6 +41,7 @@ export interface NameCard {
   geos: string[] | null;
   short_forms: string[] | null;
   popularity: Popularity[];
+  rec?: Rec | null;
 }
 
 export interface Geo {

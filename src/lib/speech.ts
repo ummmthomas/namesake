@@ -19,7 +19,7 @@ export type Accent = "gb" | "ie" | "sct" | "cy" | "us" | "au" | "fr";
 const LANG: Record<Accent, string> = { gb: "en-GB", ie: "en-IE", sct: "en-GB", cy: "cy-GB", us: "en-US", au: "en-AU", fr: "fr-FR" };
 /** Where to look when the device has no voice in that accent. */
 const FALLBACK: Accent[] = ["gb", "ie", "au", "us"];
-const BY_ORIGIN: Record<string, Accent> = { English: "gb", Cornish: "gb", Irish: "ie", Scottish: "sct", Welsh: "cy" };
+const BY_ORIGIN: Record<string, Accent> = { English: "gb", Cornish: "gb", Irish: "ie", Scottish: "sct", Welsh: "cy", French: "fr", American: "us", Australian: "au" };
 const BY_GEO: Record<string, Accent> = { ew: "gb", sc: "sct", ni: "ie", ie: "ie", us: "us", "ca-on": "us", "ca-bc": "us", "au-nsw": "au", "au-qld": "au", fr: "fr" };
 
 /** A name's accent: its origin if we know it, else the one part of the world it charts in, else English. */
@@ -84,14 +84,17 @@ export function voiceFor<T extends VoiceInfo & { voiceURI: string }>(list: T[], 
 /** The accents this device can speak, for Settings. */
 export const deviceAccents = () => new Set(usable().map(voiceAccent));
 
-type Spoken = Pick<NameCard, "name" | "origin" | "pron" | "say" | "curated" | "geos">;
+type Spoken = Pick<NameCard, "name" | "origin" | "pron" | "say" | "curated" | "geos" | "rec">;
 export function spokenText(n: Spoken, voice: Accent | null = null) {
   // a Welsh voice reads Welsh spelling properly; the phonetic version is for English voices
   if (voice === "cy" || voice === "fr") return n.name;
+  // someone wrote out how to say this one, so take them at their word
+  if (n.rec && !n.curated && n.pron) return phonetic(n.pron);
   if (n.say) return n.say;
   if (!n.curated || !n.pron || n.origin === "English" || n.origin === "Cornish" || AS_WRITTEN.has(n.name)) return n.name;
-  return n.pron.replace(/\(.*\)/, "").replace(/-/g, "").toLowerCase().trim();
+  return phonetic(n.pron);
 }
+const phonetic = (pron: string) => pron.replace(/\(.*\)/, "").replace(/-/g, "").toLowerCase().trim();
 
 let current: SpeechSynthesisUtterance | null = null;
 let watch: ReturnType<typeof setTimeout> | undefined;

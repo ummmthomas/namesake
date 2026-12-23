@@ -2,16 +2,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { haptic } from "@/lib/haptics";
-import { DeckIcon, GearIcon, MatchesIcon, RibbonIcon, StarIcon } from "@/components/icons";
+import { DeckIcon, GearIcon, MatchesIcon, PlusIcon, RibbonIcon, StarIcon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { setVoicePref } from "@/lib/speech";
-import { firstName, type Geo, type NameCard, type PairView, type Popularity, type Prefs } from "@/lib/types";
+import { firstName, type Geo, type NameCard, type Gender, type PairView, type Person, type Popularity, type Prefs, type Rec } from "@/lib/types";
 import { UICtx, CardFace } from "./Card";
 import SwipeView from "./SwipeView";
 import { MatchesView, RateView, FinalView, finalNames, type Ratings } from "./ListViews";
 import FilterSheet from "./FilterSheet";
+import RecommendSheet from "./RecommendSheet";
 import PairSwitcher from "./PairSwitcher";
 
 type View = "swipe" | "matches" | "rate" | "final";
@@ -19,6 +20,21 @@ type DeckRow = NameCard & { remaining: number };
 type Change = RealtimePostgresChangesPayload<Record<string, unknown>>;
 
 const NAME_COLS = "id, name, gender, origin, pron, meaning, say, curated, best_rank, geos, short_forms";
+/** A pair's recommendations, by name id. Their details win over the shared entry for the name. */
+type Recs = Record<string, Rec & { gender: Gender; origin: string | null; pron: string | null; meaning: string | null }>;
+const withRec = (n: NameCard, recs: Recs): NameCard => {
+  const r = recs[n.id];
+  return r ? { ...n, gender: r.gender, origin: r.origin ?? n.origin, pron: r.pron ?? n.pron, meaning: r.meaning ?? n.meaning, rec: { by: r.by, note: r.note } } : n;
+};
+/** New names go to the back, except recommendations, which come up right after the card on screen. */
+const mergeDeck = (queue: NameCard[], rows: NameCard[]) => {
+  const have = new Set(queue.map((n) => n.id));
+  const fresh = rows.filter((r) => !have.has(r.id));
+  if (!queue.length) return fresh;
+  const lead = 1 + queue.slice(1).findIndex((n) => !n.rec);
+  const at = lead > 0 ? lead : queue.length;
+  return [...queue.slice(0, at), ...fresh.filter((r) => r.rec), ...queue.slice(at), ...fresh.filter((r) => !r.rec)];
+};
 const DEFAULT_PREFS: Prefs = { genders: ["f", "m", "u"], include_curated: true, origins: null, geos: null, max_rank: 500, year_from: 1995, shortens: null, final_min: 4 };
 
 export default function NamesakeApp({
@@ -48,8 +64,12 @@ export default function NamesakeApp({
   const [remaining, setRemaining] = useState(0);
   const [loadingDeck, setLoadingDeck] = useState(true);
   const [history, setHistory] = useState<{ n: NameCard; yes: boolean }[]>([]);
-  const [likes, setLikes] = useState<NameCard[]>([]);
-  const [matches, setMatches] = useState<NameCard[]>([]);
+  const [rawLikes, setLikes] = useState<NameCard[]>([]);
+  const [rawMatches, setMatches] = useState<NameCard[]>([]);
+  const [recs, setRecs] = useState<Recs>({});
+  const likes = useMemo(() => rawLikes.map((n) => withRec(n, recs)), [rawLikes, recs]);
+  const matches = useMemo(() => rawMatches.map((n) => withRec(n, recs)), [rawMatches, recs]);
+  const [adding, setAdding] = useState(false);
   const [ratings, setRatings] = useState<Ratings>({});
   const [sheet, setSheet] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -85,6 +105,13 @@ export default function NamesakeApp({
     [sb]
   );
 
+  const loadRecs = useCallback(async () => {
+    const pid = pairRef.current;
+    const { data } = await sb.from("suggestions").select("name_id, added_by, gender, origin, pron, meaning, note").eq("pair_id", pid);
+    if (!data) return;
+    setRecs(Object.fromEntries((data as Record<string, string>[]).map((r) => [r.name_id, { by: r.added_by, note: r.note, gender: r.gender as Gender, origin: r.origin, pron: r.pron, meaning: r.meaning }])));
+  }, [sb]);
+
   const topUp = useCallback(
     async (current: NameCard[], reset = false) => {
       if (fetching.current) return;
@@ -98,9 +125,7 @@ export default function NamesakeApp({
       const rows = (data ?? []) as DeckRow[];
       setRemaining(rows[0]?.remaining != null ? Number(rows[0].remaining) + (reset ? 0 : current.length) : reset ? 0 : current.length);
       setQueue((q) => {
-        const base = reset ? [] : q;
-        const have = new Set(base.map((n) => n.id));
-        return [...base, ...rows.filter((r) => !have.has(r.id))];
+        return mergeDeck(reset ? [] : q, rows);
       });
     },
     [sb, toast]
@@ -113,6 +138,7 @@ export default function NamesakeApp({
       sb.from("swipes").select(`created_at, names(${NAME_COLS})`).eq("pair_id", pid).eq("user_id", me.id).eq("liked", true).order("created_at", { ascending: false }),
       sb.from("matches").select(`matched_at, names(${NAME_COLS})`).eq("pair_id", pid).order("matched_at", { ascending: false }),
       sb.from("ratings").select("user_id, name_id, stars").eq("pair_id", pid),
+      loadRecs(),
     ]);
     if (pid !== pairRef.current) return;
     setHistory([]);
@@ -129,7 +155,7 @@ export default function NamesakeApp({
     }
     setRatings(r);
     await topUp([], true);
-  }, [pair.id, me.id, sb, topUp, withPopularity]);
+  }, [pair.id, me.id, sb, topUp, loadRecs, withPopularity]);
 
   useEffect(() => {
     // async load: state is only set after the awaits resolve
@@ -138,6 +164,10 @@ export default function NamesakeApp({
   }, [loadPair]);
 
   // ---------------------------------------------------------- realtime: matches, partner ratings, partner joining
+  const queueRef = useRef(queue);
+  useEffect(() => {
+    queueRef.current = queue;
+  }, [queue]);
   useEffect(() => {
     const pid = pair.id;
     const partnerRating = (raw: unknown, deleted: boolean) => {
@@ -166,6 +196,18 @@ export default function NamesakeApp({
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "ratings", filter: `pair_id=eq.${pid}` }, (payload: Change) => partnerRating(payload.new, false))
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "ratings", filter: `pair_id=eq.${pid}` }, (payload: Change) => partnerRating(payload.new, false))
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "ratings" }, (payload: Change) => partnerRating(payload.old, true))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "suggestions", filter: `pair_id=eq.${pid}` }, (payload: Change) => {
+        void loadRecs();
+        if ((payload.new as { added_by: string }).added_by === me.id) return;
+        toast(`${partnerName} recommended a name`);
+        void topUp(queueRef.current);
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "suggestions" }, (payload: Change) => {
+        const old = payload.old as { pair_id?: string; name_id?: string };
+        if (old.pair_id !== pid) return;
+        void loadRecs();
+        setQueue((q) => q.filter((n) => n.id !== old.name_id || !n.rec));
+      })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "pair_members", filter: `pair_id=eq.${pid}` }, (payload: Change) => {
         if ((payload.new as { user_id: string }).user_id !== me.id) {
           toast("Your partner just joined!");
@@ -176,7 +218,7 @@ export default function NamesakeApp({
     return () => {
       void sb.removeChannel(ch);
     };
-  }, [pair.id, me.id, sb, router, toast, withPopularity]);
+  }, [pair.id, me.id, partnerName, sb, router, toast, topUp, loadRecs, withPopularity]);
 
   // ---------------------------------------------------------- actions
   const decide = useCallback(
@@ -240,6 +282,29 @@ export default function NamesakeApp({
     [sb, pair.id, me.id, topUp, toast]
   );
 
+  /** After the member adds or takes out recommendations: refresh their likes and matches, leaving the deck where it is. */
+  const recsChanged = useCallback(
+    async (added: string[], removed?: string) => {
+      const out = new Set([...added, ...(removed ? [removed] : [])]);
+      setQueue((q) => q.filter((n) => !out.has(n.id)));
+      if (removed) {
+        setLikes((l) => l.filter((n) => n.id !== removed));
+        setMatches((m) => m.filter((n) => n.id !== removed));
+      }
+      await loadRecs();
+      if (!added.length) return;
+      const { data } = await sb.from("names").select(NAME_COLS).in("id", added);
+      const rows = await withPopularity((data ?? []) as unknown as NameCard[]);
+      setLikes((l) => [...rows, ...l.filter((n) => !out.has(n.id))]);
+    },
+    [sb, loadRecs, withPopularity]
+  );
+
+  const people = useMemo(() => {
+    const list: Person[] = [{ id: me.id, display_name: me.name, avatar_url: me.avatar }, ...(pair.partner ? [pair.partner] : [])];
+    return Object.fromEntries(list.map((p) => [p.id, p]));
+  }, [me.id, me.name, me.avatar, pair.partner]);
+
   const switchPair = useCallback(
     async (id: string) => {
       await sb.from("profiles").update({ active_pair_id: id }).eq("id", me.id);
@@ -265,13 +330,18 @@ export default function NamesakeApp({
   ];
 
   return (
-    <UICtx.Provider value={{ geos: geoMap, toast }}>
+    <UICtx.Provider value={{ geos: geoMap, toast, meId: me.id, people }}>
       <div className="app">
         <header className="topbar">
           <PairSwitcher me={me} pairs={pairs} active={pair} onSwitch={switchPair} />
-          <Link className="iconbtn" href="/settings" aria-label="Settings">
-            <GearIcon size={22} />
-          </Link>
+          <div className="topactions">
+            <button className="iconbtn" aria-label="Recommend a name" onClick={() => setAdding(true)}>
+              <PlusIcon size={24} />
+            </button>
+            <Link className="iconbtn" href="/settings" aria-label="Settings">
+              <GearIcon size={22} />
+            </Link>
+          </div>
         </header>
 
         {view === "swipe" && (
@@ -325,6 +395,14 @@ export default function NamesakeApp({
         </nav>
 
         <FilterSheet open={sheet} prefs={prefs} geos={geos} origins={origins} onClose={() => setSheet(false)} onApply={savePrefs} />
+        <RecommendSheet
+          open={adding}
+          pairId={pair.id}
+          partnerName={pair.partner ? partnerName : null}
+          inDeck={recs}
+          onClose={() => setAdding(false)}
+          onChanged={recsChanged}
+        />
         <div className={`toast${toastMsg ? " show" : ""}`} role="status" aria-live="polite">
           {toastMsg}
         </div>
@@ -337,7 +415,7 @@ export default function NamesakeApp({
               <p>You and {partnerName} both love this one.</p>
             </div>
             <div className="card">
-              <CardFace n={celebrate} />
+              <CardFace n={withRec(celebrate, recs)} />
             </div>
             <div className="btnstack">
               <button

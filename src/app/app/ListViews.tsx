@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { G, firstName, type NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
 import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
-import { CardFace, SpeakButton, popLine, useUI } from "./Card";
+import { CardFace, SpeakButton, popLine, useRecommender, useUI } from "./Card";
 
 export type Ratings = Record<string, { me?: number; partner?: number }>;
 
@@ -18,8 +18,14 @@ function sub(n: NameCard, geos: ReturnType<typeof useUI>["geos"]) {
       <span style={{ color: G[n.gender].c }}>{G[n.gender].label}</span>
       {facts && <>, {facts}</>}
       {best && <div>{popLine(best, geos)}</div>}
+      <RecLine n={n} />
     </>
   );
+}
+
+function RecLine({ n }: { n: NameCard }) {
+  const r = useRecommender(n);
+  return r && <div className="recline">Personal recommendation. {r.text}.</div>;
 }
 
 function Empty({ title, text, action }: { title: string; text: string; action?: [string, () => void] }) {

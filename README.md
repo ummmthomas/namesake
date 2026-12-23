@@ -102,6 +102,10 @@ add the production `/auth/callback` URL in Supabase and the production origin in
 - A trigger keeps `matches` in step: a name is a match while both members of the pair like it.
 - Ratings can only be added to matches, and both partners can see them.
 - The **Final** tab shows matches you've both rated, filtered by your average.
+- Personal recommendations (`suggestions`) belong to one pair. They're dealt first, skip the filters, and
+  count as a like from whoever added them. Names we don't already have are private rows in `names`
+  (`bespoke`), visible only to their owner and the pairs they're in. `picks` is each member's own list,
+  for reuse in other pairs. `/api/lookup` drafts the details from Wikipedia and Wiktionary.
 - `get_deck()` deals names you haven't swiped that fit your filters. Names your partner
   liked come up a little sooner, without saying so.
 - All writes that cross users (creating pairs, accepting invites, resets, leaving) go through

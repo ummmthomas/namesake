@@ -1,13 +1,16 @@
 "use client";
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
-import { G, type Geo, type NameCard, type Popularity } from "@/lib/types";
+import { G, firstName, type Geo, type NameCard, type Person, type Popularity } from "@/lib/types";
 import { speakName, stopSpeaking } from "@/lib/speech";
 import { SpeakerIcon } from "@/components/icons";
+import Avatar from "@/components/Avatar";
 
 // ---------------------------------------------------------------- shared UI context
 interface Ctx {
   geos: Record<string, Geo>;
   toast: (msg: string) => void;
+  meId?: string;
+  people?: Record<string, Person>;
 }
 export const UICtx = createContext<Ctx>({ geos: {}, toast: () => {} });
 export const useUI = () => useContext(UICtx);
@@ -82,6 +85,30 @@ function PopRows({ pop, color, max = 3 }: { pop: Popularity[]; color: string; ma
   );
 }
 
+// ---------------------------------------------------------------- recommendations
+export function useRecommender(n: NameCard) {
+  const { meId, people } = useUI();
+  if (!n.rec) return null;
+  const person = n.rec.by ? people?.[n.rec.by] : undefined;
+  const mine = !!n.rec.by && n.rec.by === meId;
+  return { person, mine, text: mine ? "Added by you" : person ? `Added by ${firstName(person.display_name)}` : "Added by your partner" };
+}
+
+function RecBanner({ n }: { n: NameCard }) {
+  const r = useRecommender(n);
+  if (!r) return null;
+  return (
+    <div className="rec">
+      <Avatar name={r.person?.display_name} url={r.person?.avatar_url} />
+      <div>
+        <b>Personal recommendation</b>
+        <span>{r.text}</span>
+        {n.rec?.note && <q>{n.rec.note}</q>}
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- card
 export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
   const g = G[n.gender];
@@ -94,6 +121,7 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
       </div>
       <div className="stamp yes">Yes!</div>
       <div className="stamp no">Nope</div>
+      <RecBanner n={n} />
       <div className="pills">
         <span className="pill" style={{ color: g.c }}>
           {g.label}
