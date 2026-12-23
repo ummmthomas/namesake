@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { G, type Geo, type NameCard, type Popularity } from "@/lib/types";
-import { speak, spokenText, stopSpeaking } from "@/lib/speech";
+import { speakName, stopSpeaking } from "@/lib/speech";
 import { SpeakerIcon } from "@/components/icons";
 
 // ---------------------------------------------------------------- shared UI context
@@ -33,7 +33,7 @@ export function SpeakButton({ n, small }: { n: NameCard; small?: boolean }) {
         stopActive?.();
         stopActive = () => setPlaying(false);
         setPlaying(true);
-        speak(spokenText(n), () => setPlaying(false), toast);
+        speakName(n, () => setPlaying(false), toast);
       }}
     >
       <SpeakerIcon size={small ? 17 : 20} />
@@ -123,6 +123,12 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
           <>
             <dt className="origin">Origin</dt>
             <dd className="origin">{n.origin}</dd>
+          </>
+        )}
+        {!!n.short_forms?.length && (
+          <>
+            <dt className="short">Shortens to</dt>
+            <dd className="short">{n.short_forms.join(", ")}</dd>
           </>
         )}
         <dt>Popular</dt>

@@ -6,6 +6,7 @@
    npm run ingest -- --file sc=./scotland.csv --only sc
    npm run ingest -- --dry-run             # parse and report, write nothing
    npm run ingest -- --curated-only
+   npm run ingest -- --short-forms-only    # re-judge which names shorten, touch nothing else
 
  Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (in .env.local).
 */
@@ -14,6 +15,7 @@ import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { SOURCES, titleCase } from "./sources";
 import type { StatRow } from "./tabular";
+import { loadShortForms } from "./shorten";
 
 const args = process.argv.slice(2);
 const flag = (k: string) => args.includes(`--${k}`);
@@ -96,8 +98,32 @@ const cleanName = (raw: string) => {
   return n.length > 1 && n === n.toUpperCase() ? titleCase(n) : n;
 };
 
+/** Updates `shortens` and `short_forms` on every name already in the database. */
+async function shortFormsOnly(shorten: Awaited<ReturnType<typeof loadShortForms>>) {
+  const db = connect();
+  const rows: { id: string; name: string; gender: string; pron: string | null }[] = [];
+  for (;;) {
+    const { data } = await must(db.from("names").select("id, name, gender, pron").order("id").range(rows.length, rows.length + 999));
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < 1000) break;
+  }
+  const out = rows.map((r) => ({ id: r.id, name: r.name, gender: r.gender, ...shorten(r.name, r.pron) }));
+  console.log(`${out.length} names: ${out.filter((r) => r.shortens).length} shorten (${out.filter((r) => r.short_forms).length} with known short forms)`);
+  if (DRY) return console.log("dry run: nothing written");
+  for (let i = 0; i < out.length; i += 2000) await must(db.from("names").upsert(out.slice(i, i + 2000)));
+  console.log("done");
+}
+
+function connect() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local");
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
 async function main() {
   await loadEnv();
+  const shorten = await loadShortForms();
+  if (flag("short-forms-only")) return shortFormsOnly(shorten);
   const names = new Map<string, NameRow>();
   for (const c of await curated()) names.set(c.id, c);
   console.log(`curated: ${names.size} names`);
@@ -164,9 +190,7 @@ async function main() {
     return console.log("dry run: nothing written");
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local");
-  const db = createClient(url, key, { auth: { persistSession: false } });
+  const db = connect();
 
   const geoRows = SOURCES.map((s) => {
     const done = geosDone.find((g) => g.code === s.geo.code);
@@ -175,7 +199,7 @@ async function main() {
   await must(db.from("geos").upsert(geoRows));
 
   // best_rank / geos are recomputed in SQL from every geo's stats, so a partial run can't clobber them
-  const nameRows = [...names.values()].map(({ id, name, gender, origin, pron, meaning, say, curated, retired }) => ({ id, name, gender, origin, pron, meaning, say, curated, retired }));
+  const nameRows = [...names.values()].map(({ id, name, gender, origin, pron, meaning, say, curated, retired }) => ({ id, name, gender, origin, pron, meaning, say, curated, retired, ...shorten(name, pron) }));
   for (let i = 0; i < nameRows.length; i += 2000) {
     await must(db.from("names").upsert(nameRows.slice(i, i + 2000)));
     process.stdout.write(`\rnames ${Math.min(i + 2000, nameRows.length)}/${nameRows.length}`);

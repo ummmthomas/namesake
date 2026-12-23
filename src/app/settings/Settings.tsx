@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { englishVoices, canSpeak, setVoicePref, speak } from "@/lib/speech";
+import { englishVoices, canSpeak, deviceAccents, setVoicePref, speakName } from "@/lib/speech";
 import { firstName, pairLabel, type PairView } from "@/lib/types";
 import { useClientValue } from "@/lib/use-client-value";
 import Avatar from "@/components/Avatar";
@@ -14,6 +14,13 @@ import { ChevronLeft, ChevronRight } from "@/components/icons";
 
 type Me = { id: string; name: string; email: string; avatar: string | null; voice: string };
 type Stats = Record<string, { swipes: number; likes: number; ratings: number }>;
+
+const SAMPLES = [
+  { name: "Edith", origin: "English", pron: "EE-dith", say: null, curated: true, geos: [] },
+  { name: "Saoirse", origin: "Irish", pron: "SEER-sha", say: null, curated: true, geos: [] },
+  { name: "Hamish", origin: "Scottish", pron: "HAY-mish", say: null, curated: true, geos: [] },
+  { name: "Rhys", origin: "Welsh", pron: "REESS", say: "reese", curated: true, geos: [] },
+];
 
 const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
@@ -180,6 +187,7 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
   const router = useRouter();
   const [toastMsg, setToastMsg] = useState("");
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [missing, setMissing] = useState<string[]>([]);
   const [voice, setVoice] = useState(me.voice);
   const [name, setName] = useState(me.name);
   const [ask, setAsk] = useState<Confirm>(null);
@@ -197,7 +205,11 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
 
   useEffect(() => {
     if (!canSpeak()) return;
-    const load = () => setVoices(englishVoices());
+    const load = () => {
+      const have = deviceAccents();
+      setVoices(englishVoices());
+      setMissing(have.size ? ([["ie", "Irish"], ["sct", "Scottish"], ["cy", "Welsh"]] as const).filter(([a]) => !have.has(a)).map(([, l]) => l) : []);
+    };
     load();
     speechSynthesis.addEventListener("voiceschanged", load);
     return () => speechSynthesis.removeEventListener("voiceschanged", load);
@@ -249,7 +261,7 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
           <h3 className="ghead">Pronunciation</h3>
           <div className="group">
             <label className="cell">
-              <span>Voice</span>
+              <span>English voice</span>
               <select
                 className="inline"
                 value={voice}
@@ -257,7 +269,7 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
                   setVoice(e.target.value);
                   setVoicePref(e.target.value);
                   await sb.from("profiles").update({ voice: e.target.value }).eq("id", me.id);
-                  speak("Saoirse", () => {}, toast);
+                  speakName(SAMPLES[0], () => {}, toast);
                 }}
               >
                 <option value="">Automatic</option>
@@ -269,12 +281,16 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
               </select>
               <ChevronRight size={16} className="chev" />
             </label>
-            <button className="cell action" onClick={() => speak("seersha", () => {}, toast)}>
-              Play a sample
-            </button>
+            {SAMPLES.map((n) => (
+              <button key={n.name} className="cell action" onClick={() => speakName(n, () => {}, toast)}>
+                Hear {n.name} ({n.origin})
+              </button>
+            ))}
           </div>
           <p className="gfoot">
-            Uses your device&apos;s built-in voices. On iPhone, a Premium or Enhanced English voice from Settings › Accessibility › Spoken Content › Voices sounds most natural.
+            Names are read in the accent they come from, and your chosen voice reads the English ones.
+            {missing.length > 0 && ` This device has no ${missing.join(" or ")} voice, so those names use another accent.`} On iPhone, you can add voices in Settings ›
+            Accessibility › Spoken Content › Voices. Premium and Enhanced ones sound most natural.
           </p>
         </>
       )}

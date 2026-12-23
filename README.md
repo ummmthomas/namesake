@@ -27,8 +27,8 @@ Stack: Next.js 16 (App Router), Supabase (Postgres + RLS, Auth, Realtime).
 ### 1. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Run the migration. Either paste `supabase/migrations/20261213000000_init.sql` into the
-   SQL editor, or with the Supabase CLI run `npx supabase link` and then `npx supabase db push`.
+2. Run the migrations. Either paste each file in `supabase/migrations/` into the SQL editor,
+   in order, or with the Supabase CLI run `npx supabase link` and then `npx supabase db push`.
 3. Copy `.env.example` to `.env.local` and fill in the project URL, publishable (anon) key
    and service-role key.
 
@@ -73,7 +73,8 @@ npm run ingest                   # load the curated list + all sources into Supa
 | `au-nsw` New South Wales | data.nsw.gov.au, 1952 onwards | CSV (CKAN) |
 | `au-qld` Queensland | data.qld.gov.au top 100, per year | CKAN API lists the yearly CSVs |
 
-- Options: `--only ew,ie`, `--from 1995`, `--top 1000`, `--file <geo>=<path>`, `--curated-only`.
+- Options: `--only ew,ie`, `--from 1995`, `--top 1000`, `--file <geo>=<path>`, `--curated-only`,
+  `--short-forms-only`.
 - Downloads are cached in `data/raw/` for a week.
 - Publishers rename files with each edition. When a URL 404s, update it in
   `scripts/ingest/sources.ts`, or download the file yourself and pass `--file`.
@@ -82,6 +83,9 @@ npm run ingest                   # load the curated list + all sources into Supa
 
 The curated collection lives in `data/curated.txt`, one name per line:
 `name|gender|origin|pronunciation|meaning|speech override`. A leading `~` retires a name.
+
+Known short forms live in `data/short-forms.txt`. Names not listed there are judged by how many
+syllables they have. After editing it, run `npm run ingest -- --short-forms-only`.
 
 ### 4. Run
 

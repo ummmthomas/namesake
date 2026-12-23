@@ -32,6 +32,8 @@ export interface NameCard {
   say: string | null;
   curated: boolean;
   best_rank: number | null;
+  geos: string[] | null;
+  short_forms: string[] | null;
   popularity: Popularity[];
 }
 
@@ -51,6 +53,7 @@ export interface Prefs {
   geos: string[] | null;
   max_rank: number;
   year_from: number;
+  shortens: boolean | null; // null = either
   final_min: number;
 }
 

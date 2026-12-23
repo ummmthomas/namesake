@@ -18,8 +18,8 @@ type View = "swipe" | "matches" | "rate" | "final";
 type DeckRow = NameCard & { remaining: number };
 type Change = RealtimePostgresChangesPayload<Record<string, unknown>>;
 
-const NAME_COLS = "id, name, gender, origin, pron, meaning, say, curated, best_rank";
-const DEFAULT_PREFS: Prefs = { genders: ["f", "m", "u"], include_curated: true, origins: null, geos: null, max_rank: 500, year_from: 1995, final_min: 4 };
+const NAME_COLS = "id, name, gender, origin, pron, meaning, say, curated, best_rank, geos, short_forms";
+const DEFAULT_PREFS: Prefs = { genders: ["f", "m", "u"], include_curated: true, origins: null, geos: null, max_rank: 500, year_from: 1995, shortens: null, final_min: 4 };
 
 export default function NamesakeApp({
   me,
@@ -253,7 +253,8 @@ export default function NamesakeApp({
   const finals = finalNames(matches, ratings, prefs.final_min).length;
   const gs = prefs.genders.length === 3 ? "All names" : prefs.genders.map((g) => ({ f: "Girls", m: "Boys", u: "Unisex" })[g]).join(" & ");
   const places = prefs.geos === null ? (geos.length ? "everywhere" : "") : prefs.geos.length ? "in " + prefs.geos.map((g) => geoMap[g]?.label ?? g).slice(0, 2).join(", ") + (prefs.geos.length > 2 ? ` +${prefs.geos.length - 2}` : "") : "";
-  const filters = places ? `${gs}, top ${prefs.max_rank} ${places}` : gs;
+  const short = prefs.shortens === null ? "" : prefs.shortens ? ", can be shortened" : ", can't be shortened";
+  const filters = (places ? `${gs}, top ${prefs.max_rank} ${places}` : gs) + short;
   const left = loadingDeck ? "" : `${remaining.toLocaleString()} left`;
 
   const tabs: { id: View; label: string; Icon: typeof DeckIcon; badge?: number; tone?: string }[] = [

@@ -1,0 +1,345 @@
+# Common short forms. spellings that share them : short forms, most usual first
+# A leading ! lists names that don't shorten, whatever their length suggests.
+# Anything not listed is judged by its syllables (see scripts/ingest/shorten.ts).
+!Aria Mya Maya Leia Thea Freya Isla Ada Ava Eva Ivy Mia Noah Leah Luca Emery Ivory Oakley Avery Aoife Ciara Keira Kiera Kira Éabha Eabha Méabh Fiadh Fíadh Croía Fia Orla Erin Rory Rowan Owen Ewan Euan Evan Aiden Aidan Ryan Brian Bryan Ian Liam Kian Cian Oisín Oisin Eoin Eoghan Rhian Sian Siân Dylan Dillon Maeve Niamh Riley Rylee Reilly
+Abigail Abigael Abbigail: Abby, Gail
+Adelaide: Addie, Ada, Heidi
+Adeline Adelyn Adalyn Adelynn: Addie, Ada
+Addison Addyson Maddison Madison Madisyn Madyson: Maddie, Addie
+Adrian Adrien Adriel: Ade
+Adriana Adrianna Adrienne: Addie, Ria
+Agatha Agathe: Aggie
+Agnes: Aggie, Nessie
+Aisling Aishling Ashling: Ash
+Alan Allan Allen Alain: Al
+Alana Alannah Alanna: Lana, Ali
+Albert: Bertie, Al, Albie
+Alexander Alexandre Alejandro Alessandro Aleksander: Alex, Xander, Sandy
+Alexandra Alexandria Alejandra Alessandra: Alex, Lexi, Sasha
+Alexis Alexia Alexa: Lexi, Alex
+Alfred Alfredo: Alfie, Fred
+Alice Alicia Alisha Alysha Alison Allison Alyson Alisa: Ali
+Alistair Alasdair Alastair Alister: Ali, Al
+Alyssa Alissa: Aly, Lissa
+Amanda Amandine: Mandy, Mands
+Amelia Amélia Emelia: Millie, Amy, Mia
+Amelie Amélie: Millie, Amy
+Anastasia: Ana, Stacy, Tasia
+Andrea Andréa: Andie, Drea
+Andrew Andreas André Andre: Andy, Drew
+Angela Angelina Angelica Angelique Angeline: Angie, Ange
+Angus: Gus
+Annabel Annabelle Annabella Anabel Anabelle: Anna, Belle, Bella
+Antonia Antoinette: Toni, Toya
+Anthony Antony Antonio Antoine Anton: Tony, Ant
+Arabella Arabelle: Bella, Belle, Ari
+Archibald: Archie
+Ariana Arianna Arianne Ariella Arielle Ariadne Ariel: Ari
+Arthur Arturo: Artie, Art
+Ashleigh Ashley Ashlee Ashlyn Ashton: Ash
+Athena: Thea
+Atticus: Att, Gus
+Aubrey Aubree: Bree
+Augustus Augustine August Augustin Auguste: Gus, Augie
+Aurora Aurore: Rory, Rora
+Barnaby Barnabas: Barney
+Bartholomew: Bart
+Beatrice Beatrix Beatriz: Bea, Trixie
+Benedict Bennett: Ben
+Benjamin Benjamín: Ben, Benji
+Bernadette: Bernie, Etta
+Bernard: Bernie
+Bethany Bethan Beth: Beth
+Bianca: Bee, Bibi
+Bradley Bradford: Brad
+Brandon Brendan Brennan: Bren
+Brianna Breanna Briana Brianne Bryanna: Bri
+Bridget Brigid Bríd: Biddy, Bridie
+Bronwen Bronwyn: Bron
+Brittany Britney Brittney: Britt
+Brooklyn Brooklynn: Brooke
+Callum Calum: Cal
+Calvin Caleb Callan Callahan Caelan: Cal
+Cameron Camryn Camden: Cam
+Camilla Camille Camila: Millie, Cami
+Caroline Carolina Carolyn: Caz, Carrie, Caro
+Cassandra Cassidy Cassius: Cass, Cassie
+Catherine Katherine Kathryn Katharine Catharine Katarina Katerina Caterina Ekaterina: Kate, Katie, Cathy, Kitty
+Catrin Catriona Caitríona Katrina Catrina: Cat, Trina
+Caitlin Kaitlyn Caitlyn Kaitlin Katelyn Katelynn Caitlín: Cait, Katie
+Cecilia Cecily Cecelia Cécile Cecile: Cece, Cissy
+Celeste Celestine Celine Céline: Cece
+Charles Carlos: Charlie, Chaz, Chuck
+Charlotte Charlene Charlène Charline Charlize: Charlie, Lottie, Lotte
+Chelsea: Chels
+Christian Kristian: Chris, Kit
+Christina Christine Christiana Kristina Kristine Christa Cristina: Chris, Chrissy, Tina
+Christopher Kristopher Christophe Cristopher: Chris, Kit, Topher
+Clementine Clémentine Clemence Clémence Clement Clément: Clem, Clemmie
+Clodagh: Clo
+Connor Conor Conrad: Con
+Constance Constantine: Connie
+Cordelia: Delia, Cora, Coco
+Cornelius Cornelia: Neil, Connie
+Courtney: Court
+Cuthbert: Bertie, Bert
+Cynthia: Cindy
+Daniel Danial: Dan, Danny
+Danielle Daniella Daniela Danica Danika: Dani, Ella
+David Dafydd Dáithí Daithí Daithi: Dave, Dai
+Davina: Vina, Dee
+Deborah Debra: Debbie, Deb
+Deirdre: Dee
+Delilah: Lila, Dee
+Delphine: Del
+Demelza: Mel, Demi
+Desmond: Des
+Dominic Dominick Dominique: Dom, Nic
+Donald Donovan Donal Dónal: Don
+Dorothy Dorothea: Dot, Dottie, Thea
+Douglas Dougal: Doug
+Edith: Edie
+Edmund Edward Edwin Edgar Eduardo Edmond: Ed, Eddie, Ned
+Eleanor Eleanora Elena Elenor Elinor Eleonora: Ellie, Nell, Nora
+Elijah Elias: Eli
+Elizabeth Elisabeth Elisabetta: Lizzie, Beth, Eliza, Libby
+Eliza Elisa Elise Elisha: Ellie, Liz
+Elliott Elliot Eliot Eliott Ellis: Ell, Eli
+Eloise Eloïse Heloise Héloïse Élodie Elodie: Ellie, Lola
+Elspeth: Ellie, Elsie, Beth
+Emerson: Em, Emmy
+Emily Emilia Emilie Émilie Emmeline Emeline Emma Emiliana: Em, Millie, Emmy
+Emmanuel Emanuel Manuel: Manny
+Emmanuelle Emmanuella: Emma, Manu
+Esmeralda Esmerelda: Esme
+Estelle Estella Estrella: Stella, Essie
+Esther Hester: Essie, Hettie
+Eugene Eugenie Eugenia: Gene
+Evangeline Evangelina Evelyn Evelina Eveline Everly Everleigh Everley: Evie, Eve
+Ezekiel: Zeke
+Felicity Felicia Félicité: Fliss, Flick
+Felix: Fee
+Ferdinand Fernando: Ferdie
+Fergus Ferguson: Fergie, Gus
+Finlay Finley Finnegan Finnian Finbar Fintan Fionn Findlay: Finn
+Fiona Fionnuala: Fi, Nuala
+Florence Florentina Florian Flora: Flo, Florrie, Flossie
+Francesca Frances Francine Françoise Frankie: Fran, Frankie, Chess
+Francis Franklin Francisco Francesco François: Frank, Frankie
+Frederick Fredrick Frederic Frédéric Frederik Federico: Fred, Freddie
+Frederica Fredericka: Freddie, Rica
+Gabriel Gabrielle Gabriella Gabriela: Gabe, Gabby
+Garrett Gareth Gary: Gaz
+Genevieve Geneviève: Gen, Evie, Viv
+Geoffrey Jeffrey Jeffery: Geoff, Jeff
+George Georgios: Georgie
+Georgia Georgina Georgiana Georgette: Georgie, Gigi
+Geraldine Gerald Gerard Gerrard: Gerry
+Gillian Jillian: Gill, Jill
+Giovanni Giovanna: Gio
+Gordon: Gordie
+Graham Graeme: Gray
+Grayson Greyson: Gray
+Gregory Gregor Grégoire Gregorio: Greg
+Gwendolyn Gwendoline Gwenllian Gwyneth Gwen: Gwen, Gwennie
+Hannah Hanna Johanna: Han
+Harold Harrison Henry Henri: Harry, Hal
+Harriet Harriett Henrietta: Hattie, Harry, Etta
+Helena Helen Hélène: Nell, Lena
+Hugo Hubert: Hugh, Bertie
+Ibrahim Abraham: Abe, Ibby
+Imogen Imogene: Immy, Immie
+Ignatius: Iggy
+Indiana India: Indie, Indy
+Isaac Izaac: Ike, Zac
+Isabella Isabelle Isabel Isobel Isabela Izabella Izabelle Ysabel Ishbel: Izzy, Bella, Belle
+Isadora Isidore: Izzy, Dora
+Isaiah: Izzy
+Jacob Jakub Jakob: Jake, Coby
+Jacqueline Jacquelyn: Jackie
+Jackson Jaxson Jaxon: Jack, Jax
+James Jameson Jamieson Jamie: Jim, Jamie, Jimmy
+Jasmine Jasmin Yasmin Yasmine Jazmin Jazmine: Jas, Jazz, Yaz
+Jasper Jason: Jase, Jas
+Jayden Jaden Jaiden: Jay
+Jemima: Jem, Mima, Mimi
+Jemma Gemma: Gem, Jem
+Jennifer Jenna: Jen, Jenny
+Jeremy Jeremiah Jérémy Jerome: Jez, Jerry
+Jessica Jessie Jesse: Jess
+Joanna Joanne Johannah Joan: Jo, Joey
+Jocelyn Joselyn: Joss
+John Jonathan Jonathon Johnathan Jonathon: Jon, Johnny, Jack
+Jordan Jordyn: Jord, Jordy
+Joseph Josef José Josiah: Joe, Joey
+Josephine Joséphine Josephina: Josie, Jo, Posy
+Joshua Joshuah: Josh
+Judith: Judy, Jude
+Julia Juliet Juliette Julianna Juliana Julie Julienne: Jules
+Julian Julien Julius Julio: Jules
+Juniper: Junie, June
+Justin Justine: Jus
+Katarzyna: Kasia
+Kathleen Cathleen Kaitlynn: Kath, Kathy, Kate
+Kayleigh Kaylee Kayla Kaylin Kayden: Kay
+Kelsey: Kels
+Kenneth Kendrick Kennedy Kendall Kenna: Ken, Kenny
+Kerensa: Kerry, Ren
+Kevin Kévin: Kev
+Kieran Ciaran Ciarán: Kier
+Kimberley Kimberly: Kim
+Kingsley: King
+Kirsten Kirsty: Kirst
+Laurence Lawrence Lorenzo Lawson: Larry, Laurie, Loz
+Lauren Laura Laurel Lauryn: Loz, Laurie
+Lachlan Lochlan Lochlann Lachlann: Lachie
+Leonard Leonardo Leopold Leonidas Leander Léonard: Leo, Lenny
+Leonora Leonie Léonie Leona: Leo, Nora
+Leslie Lesley: Les
+Liliana Lillian Lilian Lilliana Lilibet: Lily, Lil
+Lindsay Lindsey: Linds
+Louis Lewis: Lou, Louie, Lew
+Louise Louisa Luisa Luise: Lou, Lulu
+Lucas Lukas Luciano Lucian Lucien: Luke, Luca
+Lucy Lucinda Lucille Lucia Lucie Lúcia: Luce, Lulu
+Lydia: Lyd, Liddy
+Lysander Lisandro: Sander
+Mackenzie Mckenzie Makenzie Mackenna Mckenna: Mac, Kenzie
+Madeleine Madeline Madelyn Madelynn Madilyn Madelaine Magdalena Magdalene: Maddie, Lena
+Malcolm: Mal
+Malachi Malakai Malachy: Mal, Kai
+Margaret Margarita Marguerite Margherita Margot Margaux: Maggie, Meg, Peggy, Greta
+Maria Mariah Marianne Mariana Marian Marion Miriam Myriam Maryam Mariam: Mia, Mimi, Ria
+Marcus Marcel Marcelo Marceline Marcellus: Marc
+Marigold: Goldie, Mari
+Marjorie Marjory: Marge, Margie
+Martin Martha Martina: Marty
+Matilda Mathilda Mathilde: Tilly, Mattie, Tilda
+Matthew Mathew Matthias Mathias Matteo Mateo Mattéo Matéo Mathéo Matthieu Mathieu Matheo: Matt, Matty
+Maureen: Mo
+Maximilian Maxwell Maximus Maxime Maxim Maximiliano Maxence Maximillian Maxine: Max
+Megan Meghan Meagan Meaghan: Meg, Megs
+Melanie Melissa Melody Melina Mélanie Mélissa Melinda Mélina: Mel
+Mercedes: Mercy, Sadie
+Meredith: Merry, Mer
+Michael Micheal Mícheál Michel Miguel Mikael Mikhail Mitchell Mickael: Mike, Mick, Mikey
+Michaela Mikayla Mikaela Makayla Michelle Michele: Shell, Mickey, Kayla
+Mildred: Millie
+Millicent: Millie
+Mohammed Muhammad Mohamed Mohammad Muhammed Mohamad: Mo
+Montgomery: Monty
+Morgan Morgane Morwenna: Mo, Wenna
+Morag: Mo
+Naomi Noemi Noémie Noemie: Nomi, Mimi
+Natalie Natalia Nathalie Natalya: Nat, Talia
+Natasha Natascha: Tash, Tasha
+Nathan Nathaniel Nathanael Nathanial Jonathon: Nate, Nat
+Nicholas Nicolas Nikolas Nickolas Nikolai Nico Dominik: Nick, Nico
+Nicole Nicola Nicolette Nicolle: Nic, Nicky, Nikki
+Octavia Octavius: Tavi, Tavia
+Oliver Olivier Olivér: Ollie
+Olivia Alivia Olyvia: Liv, Livvy, Ollie
+Ophelia Ophélie: Fifi, Effie
+Oscar Oskar: Oz, Ozzy
+Oswald Oswin Osborne Osian: Oz, Ozzy
+Ottilie: Tilly, Ottie
+Patrick Pádraig Padraig Patryk Páidí Pádraic Padraic: Paddy, Pat
+Patricia: Pat, Trish, Tricia
+Penelope Pénélope: Penny, Nell, Poppy
+Percival: Percy
+Persephone: Persie, Seph
+Philip Phillip Philippe Felipe: Phil, Pip
+Philippa Phillipa Philomena Pippa: Pip, Pippa
+Preston: Pres
+Prudence: Pru
+Quentin Quintin Quinton: Quin
+Rachel Rachael Raquel Rachelle: Rach
+Randolph Randall: Randy
+Raphael Raphaël Rafael Raphaella Rafaela: Raf, Rafe
+Raymond Ramon: Ray
+Rebecca Rebekah Rebeca: Becky, Becca, Bex
+Reginald: Reggie, Reg
+Reuben Ruben Rubén: Rube, Ben
+Rhiannon: Rhi, Non
+Richard Ricardo Riccardo: Rich, Rick, Dick
+Robert Roberto Robbie: Rob, Bob, Bobby
+Roberta: Bobbie, Robbie
+Robin Robyn: Rob
+Roderick Rodney Rodrigo: Rod, Roddy
+Roisin Róisín: Ro, Rosie
+Roland Rowland: Rolly, Roly
+Roman Romane Roméo Romeo: Rome
+Ronald Ronan Rónán: Ron, Ronnie
+Rosalind Rosalie Rosamund Rosalyn Rosalia Rosemary Rosemarie Roseanna Rosanna Rosaleen Rosabel: Rosie, Rose
+Rupert: Rupe
+Sabrina: Bri, Sabs
+Samantha: Sam, Sammy
+Samuel Samson Sampson: Sam, Sammy
+Saoirse: Sersh
+Savannah Savanna: Sav, Anna
+Scarlett Scarlet: Scar, Lettie
+Sebastian Sébastien Sebastien Bastien Bastian: Seb, Bas
+Serena Serenity Serafina Seraphina: Sera, Fina
+Shannon: Shan
+Sharon: Shaz
+Sidney Sydney: Sid, Syd
+Simon Simeon: Si
+Simone: Sim, Mona
+Siobhan Siobhán: Shiv
+Solomon: Sol, Solly
+Sophia Sophie Sofia Sofie Zofia: Soph, Fia
+Stanley: Stan
+Steffan Stefan Stephen Steven Stephan Stéphane Esteban: Steve, Stevie, Steff
+Stephanie Stéphanie Stefanie Stephany: Steph, Stevie
+Susan Susannah Susanna Suzanne Suzannah: Sue, Susie, Sukie
+Tabitha: Tabby
+Taliesin: Tal, Tali
+Tamsin Tamsyn: Tam, Tamsy
+Tamara Tamika: Tam, Tammy
+Tatiana Tatyana: Tati, Tia
+Teresa Theresa Thérèse Treasa: Tess, Terry, Tessa
+Terence Terrence Terrance: Terry
+Thaddeus Tadhg: Tad
+Theodore Theodor Theo Théodore: Theo, Ted, Teddy
+Theodora: Theo, Dora, Thea
+Thomas Tomas Tomás Tomos Tommaso: Tom, Tommy
+Tiffany: Tiff
+Timothy Timothée Timothee Timéo Timeo: Tim, Timmy
+Tobias Toby: Toby
+Tomasina Thomasina: Tommie, Tamsin
+Tristan Tristen Tristram: Tris
+Valentina Valentine Valeria Valerie Valérie Valentin: Val, Tina
+Vanessa: Nessa, Ness
+Veronica Véronique Veronika: Ronnie, Vee
+Victor Viktor Vittorio: Vic
+Victoria Victoire Viktoria Vittoria: Vicky, Tori
+Vincent Vincenzo Vicente: Vince, Vinnie
+Violet Violeta Violette: Vi, Lettie
+Virginia: Ginny
+Vivienne Vivian Viviana Vivien: Viv
+Walter Wallace: Wally, Walt
+Wilfred Wilfrid: Wilf, Fred
+Wilhelmina Willamina: Billie, Mina, Willa
+William Willem Gwilym Guillermo: Will, Bill, Billy, Liam
+Winifred Winnifred: Winnie, Freddie
+Winston: Win
+Xavier Javier: Xav, Zav
+Zachary Zachariah Zackary Zachery Zacharias Zechariah: Zac, Zach
+Barbara: Barb, Babs
+Claudia Claudine: Claud
+Colton Colten: Colt
+Damien Damian: Damo
+Darren: Daz
+Declan: Dec
+Destiny: Des
+Everett: Rhett
+Gavin: Gav
+Harvey: Harv
+Maverick: Mav
+Monica Monique: Mon
+Pamela: Pam
+Peter Pieter: Pete
+Santiago: Santi
+Sullivan: Sully
+Trevor: Trev
+Wesley Weston: Wes

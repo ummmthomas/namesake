@@ -14,6 +14,11 @@ const SINCE = [
   [2005, "Since 2005"],
   [2015, "Since 2015"],
 ] as const;
+const SHORTENS = [
+  [null, "Either"],
+  [true, "Can be"],
+  [false, "Can't be"],
+] as const;
 
 export default function FilterSheet({
   open,
@@ -134,6 +139,18 @@ export default function FilterSheet({
           </div>
         </>
       )}
+
+      <h3>Shortened</h3>
+      <div className="seg" role="radiogroup" aria-label="Can the name be shortened">
+        {SHORTENS.map(([k, l]) => (
+          <button key={l} role="radio" aria-checked={d.shortens === k} className={d.shortens === k ? "on" : ""} onClick={() => setD({ ...d, shortens: k })}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <p className="tip" style={{ margin: "8px 4px 0" }}>
+        Whether a name has a natural short form, like Liv for Olivia. For rarer names it&apos;s a guess from the length.
+      </p>
 
       <h3>
         British &amp; Irish collection
