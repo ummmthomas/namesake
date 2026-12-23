@@ -15,17 +15,18 @@ export const setVoicePref = (v: string) => {
 };
 
 // ---------------------------------------------------------------- accents
-export type Accent = "gb" | "ie" | "sct" | "cy" | "us" | "au" | "fr";
-const LANG: Record<Accent, string> = { gb: "en-GB", ie: "en-IE", sct: "en-GB", cy: "cy-GB", us: "en-US", au: "en-AU", fr: "fr-FR" };
+export type Accent = "gb" | "ie" | "sct" | "cy" | "us" | "au" | "fr" | "de" | "es" | "da" | "no" | "sv" | "fi" | "is" | "pl" | "sl";
+const LANG: Record<Accent, string> = { gb: "en-GB", ie: "en-IE", sct: "en-GB", cy: "cy-GB", us: "en-US", au: "en-AU", fr: "fr-FR", de: "de-DE", es: "es-ES", da: "da-DK", no: "nb-NO", sv: "sv-SE", fi: "fi-FI", is: "is-IS", pl: "pl-PL", sl: "sl-SI" };
 /** Where to look when the device has no voice in that accent. */
 const FALLBACK: Accent[] = ["gb", "ie", "au", "us"];
 const BY_ORIGIN: Record<string, Accent> = { English: "gb", Cornish: "gb", Irish: "ie", Scottish: "sct", Welsh: "cy", French: "fr", American: "us", Australian: "au" };
-const BY_GEO: Record<string, Accent> = { ew: "gb", sc: "sct", ni: "ie", ie: "ie", us: "us", "ca-on": "us", "ca-bc": "us", "au-nsw": "au", "au-qld": "au", fr: "fr" };
+// Belgium and Switzerland are left out: they speak several languages, so charting there says nothing about the accent
+const BY_GEO: Record<string, Accent> = { ew: "gb", sc: "sct", ni: "ie", ie: "ie", us: "us", "ca-on": "us", "ca-bc": "us", "au-nsw": "au", "au-qld": "au", fr: "fr", at: "de", "de-be": "de", es: "es", dk: "da", no: "no", se: "sv", fi: "fi", is: "is", pl: "pl", si: "sl" };
 
 /** A name's accent: its origin if we know it, else the one part of the world it charts in, else English. */
 export function accentOf(n: Pick<NameCard, "origin" | "geos">): Accent {
   if (n.origin && BY_ORIGIN[n.origin]) return BY_ORIGIN[n.origin];
-  const from = new Set((n.geos ?? []).map((g) => BY_GEO[g]));
+  const from = new Set((n.geos ?? []).map((g) => BY_GEO[g]).filter(Boolean));
   const [only] = from;
   return from.size === 1 && only ? only : "gb";
 }
@@ -40,6 +41,10 @@ export function voiceAccent(v: VoiceInfo): Accent | null {
   if (/^en-(us|ca)/.test(l)) return "us";
   if (/^en-(au|nz)/.test(l)) return "au";
   if (/^fr-fr/.test(l)) return "fr";
+  if (/^es-es/.test(l)) return "es";
+  if (/^(nb|no)\b/.test(l)) return "no";
+  const own = l.match(/^(de|da|sv|fi|is|pl|sl)\b/)?.[1];
+  if (own) return own as Accent;
   return null;
 }
 
@@ -87,7 +92,7 @@ export const deviceAccents = () => new Set(usable().map(voiceAccent));
 type Spoken = Pick<NameCard, "name" | "origin" | "pron" | "say" | "curated" | "geos" | "rec">;
 export function spokenText(n: Spoken, voice: Accent | null = null) {
   // a Welsh voice reads Welsh spelling properly; the phonetic version is for English voices
-  if (voice === "cy" || voice === "fr") return n.name;
+  if (voice && !LANG[voice].startsWith("en")) return n.name;
   // someone wrote out how to say this one, so take them at their word
   if (n.rec && !n.curated && n.pron) return phonetic(n.pron);
   if (n.say) return n.say;

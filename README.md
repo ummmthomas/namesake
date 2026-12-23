@@ -14,8 +14,9 @@ most make the final shortlist.
   Matches and ratings sync live.
 - **Thousands of names.** There's the hand-picked British & Irish collection, with
   pronunciations and meanings, plus every name that has ranked in the top 1000 since 1995 in
-  England & Wales, Scotland, Northern Ireland, Ireland, the US, France, Ontario, British
-  Columbia, New South Wales and Queensland. Each card shows the name's peak rank and a
+  England & Wales, Scotland, Northern Ireland, Ireland, France, Austria, Belgium, Switzerland,
+  Berlin, Spain, Denmark, Norway, Sweden, Finland, Iceland, Poland, Slovenia, the US, Ontario,
+  British Columbia, New South Wales and Queensland (fewer years or a shorter list in some). Each card shows the name's peak rank and a
   trend line.
 - **Settings › Danger zone** for each pair has: reset passes, reset ratings, reset all swipes, and leave the pair.
   Deleting your account is also in Settings.
@@ -61,6 +62,18 @@ npm run ingest                   # load the curated list + all sources into Supa
 | `ie` Ireland | CSO PxStat tables VSA50 / VSA60 | JSON-stat API |
 | `us` United States | SSA national `names.zip` | ZIP of yearly files |
 | `fr` France | INSEE *Fichier des prénoms* | ZIP CSV, URL has the edition year |
+| `at` Austria | Statistik Austria *Vornamen*, since 1984 | CSV, one row per district |
+| `be` Belgium | Statbel, since 1995 | XLSX, a sheet per year |
+| `ch` Switzerland | Federal Statistical Office (BEVNAT), since 2000 | SDMX API |
+| `de-be` Berlin | Land Berlin, 2017–2023. Germany has no official national count | JSON on GitHub, per year |
+| `es` Spain | INE top 100, since 2002. Accents are put back by the script | XLSX per year |
+| `dk` Denmark | Statistics Denmark top 50 | The page's own HTML table |
+| `no` Norway | Statistics Norway, table 10467 | PxWeb API |
+| `se` Sweden | Statistics Sweden, 1998–2022 | PxWeb API |
+| `fi` Finland | DVV top 50 for Finnish speakers, since 2021 | XLSX, a new URL each year |
+| `is` Iceland | Statistics Iceland, 2021 only | PxWeb API |
+| `pl` Poland | dane.gov.pl, since 2000 | API lists the CSVs |
+| `si` Slovenia | Statistical Office of Slovenia | PxWeb API |
 | `ca-on` Ontario | data.ontario.ca | CSV (CKAN) |
 | `ca-bc` British Columbia | BC Vital Statistics, 100 years | CSV |
 | `au-nsw` New South Wales | data.nsw.gov.au, 1952 onwards | CSV (CKAN) |
@@ -73,6 +86,10 @@ npm run ingest                   # load the curated list + all sources into Supa
   `scripts/ingest/sources.ts`, or download the file yourself and pass `--file`.
 - The table parser (`scripts/ingest/tabular.ts`) handles long, wide and ONS-style layouts.
 - To add a country, add an adapter to `SOURCES`.
+- Not included, for want of yearly national counts a script can read: Italy, the Netherlands, Portugal,
+  Germany as a whole, Czechia, Hungary, Latvia, Luxembourg and the rest of Europe.
+- Visitors from mainland Europe see a name from their own country on the home page, from
+  `src/lib/local-names.ts`. It relies on Vercel's `x-vercel-ip-country` header, so it's off locally.
 
 The curated collection lives in `data/curated.txt`, one name per line:
 `name|gender|origin|pronunciation|meaning|speech override`. A leading `~` retires a name.

@@ -15,7 +15,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { SOURCES, titleCase } from "./sources";
-import type { StatRow } from "./tabular";
+import { mergeSame, type StatRow } from "./tabular";
 import { loadShortForms } from "./shorten";
 
 const args = process.argv.slice(2);
@@ -162,7 +162,7 @@ async function main() {
       const raw = (await src.load({ file: FILES[code], from: FROM }))
         .map((r) => ({ ...r, name: cleanName(r.name) }))
         .filter((r) => r.year >= FROM && r.count !== 0 && r.name && /\p{L}/u.test(r.name) && r.name.length <= 30);
-      const rows = withRanks(raw).filter((r) => (r.rank ?? Infinity) <= KEEP_TOP);
+      const rows = withRanks(mergeSame(raw)).filter((r) => (r.rank ?? Infinity) <= KEEP_TOP);
       if (!rows.length) throw new Error("parsed 0 rows — the file layout may have changed");
       const years = rows.map((r) => r.year);
       const first = years.reduce((a, b) => Math.min(a, b)), last = years.reduce((a, b) => Math.max(a, b));
@@ -231,7 +231,13 @@ async function main() {
     }
     console.log();
   }
-  await must(db.rpc("refresh_name_summary"));
+  // Straight after a big load this can run past the database's time limit. It's all or nothing, so asking again is safe.
+  for (let tries = 1; ; tries++) {
+    const { error } = await db.rpc("refresh_name_summary");
+    if (!error) break;
+    if (tries === 5 || !/timeout/i.test(error.message)) throw new Error(error.message);
+    await new Promise((r) => setTimeout(r, 10_000));
+  }
   await saveGeos(db, geosDone.map((g) => g.code));
   console.log("done");
 }
