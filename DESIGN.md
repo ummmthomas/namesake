@@ -40,6 +40,13 @@ Fraunces, soft, for names and titles. The platform's rounded face for everything
 - Pink, blue and green (`--f`, `--m`, `--u`) mean girl, boy and unisex.
 - Selected choices are ink, or white in a segmented control.
 
+## Data
+
+For charts, on the analytics page and anywhere else. Marks are violet (`--data`), and only marks: words and numbers stay ink or `--muted`.
+More and less are stronger and weaker tints of it. One chart shows one measure, so there's no second colour to learn.
+Bars are square at the baseline with 4px corners at the end. Numbers use the sans, never Fraunces. Lead with a sentence that says
+what happened. Names on a chart hang on **the line** (`.line`), as felt tags.
+
 ## Shape and motion
 
 - Cards `--r-card`, groups `--r-group`, fields `--r-field`, buttons and chips `--r-pill`.

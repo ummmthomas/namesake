@@ -7,7 +7,10 @@ import InviteScreen from "../invite/[token]/InviteScreen";
 import Onboarding, { type Rehearsal } from "../onboarding/Onboarding";
 import NamesakeApp from "../app/NamesakeApp";
 import Settings from "../settings/Settings";
+import Dashboard, { DashboardProblem } from "../analytics/Dashboard";
+import type { RangeKey } from "@/lib/usage";
 import { AppSkeleton } from "@/components/Skeleton";
+import { sampleUsage } from "./usage";
 import { GEOS, ME, PAIR, sampleClient } from "./sample";
 
 const full = sampleClient();
@@ -18,7 +21,7 @@ const app = (sb: typeof full) => <NamesakeApp me={ME} pairs={[PAIR]} activeId={P
 const SAM = { token: "sample", inviter_name: "Sam Sample", inviter_avatar: null };
 const invite = (status: string) => ({ ...SAM, invitee_name: "Alex", status });
 
-type Key = "home" | "login" | "loginError" | "welcome" | "invited" | "invite" | "inviteIn" | "used" | "declined" | "expired" | "missing" | "app" | "appEmpty" | "appBack" | "appBackOne" | "appLoading" | "settings" | "end";
+type Key = "home" | "login" | "loginError" | "welcome" | "invited" | "invite" | "inviteIn" | "used" | "declined" | "expired" | "missing" | "app" | "appEmpty" | "appBack" | "appBackOne" | "appLoading" | "settings" | "analytics" | "analyticsEmpty" | "analyticsProblem" | "end";
 const LABELS: Record<Key, string> = {
   home: "Home",
   login: "Sign in",
@@ -37,12 +40,16 @@ const LABELS: Record<Key, string> = {
   appBackOne: "App: one new match",
   appLoading: "App: loading",
   settings: "Settings",
+  analytics: "Analytics",
+  analyticsEmpty: "Analytics: nothing yet",
+  analyticsProblem: "Analytics: problem",
   end: "End",
 };
 
 export default function Preview() {
   const [at, setAt] = useState<Key>("home");
   const [run, setRun] = useState(0); // remounts onboarding so it starts over
+  const [range, setRange] = useState<RangeKey>("30");
   const show = (k: Key) => {
     setAt(k);
     setRun((r) => r + 1);
@@ -89,6 +96,9 @@ export default function Preview() {
     appBackOne: () => app(backOne),
     appLoading: () => <AppSkeleton />,
     settings: () => <Settings me={ME} pairs={[PAIR]} stats={{ [PAIR.id]: { swipes: 212, likes: 5, ratings: 2 } }} />,
+    analytics: () => <Dashboard report={sampleUsage(range)} range={range} onRange={setRange} />,
+    analyticsEmpty: () => <Dashboard report={sampleUsage(range, true)} range={range} onRange={setRange} />,
+    analyticsProblem: () => <DashboardProblem>The database said: canceling statement due to statement timeout</DashboardProblem>,
     end: () =>
       still(
         <Nursery me="Alex" partner="Sam" title="End of the preview" foot={<button className="btn block">Start again</button>}>

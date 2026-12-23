@@ -101,13 +101,20 @@ The curated collection lives in `data/curated.txt`, one name per line:
 Known short forms live in `data/short-forms.txt`. Names not listed there are judged by how many
 syllables they have. After editing it, run `npm run ingest -- --short-forms-only`.
 
-### 4. Run
+### 4. Analytics (optional)
+
+`/analytics` shows how the app is used: active people, swipes, matches, how far new members get, invites, and the
+best-loved names. Only one person can open it. Set `OWNER_EMAIL` to the Google address you sign in with, in `.env.local`
+and wherever the app is hosted. Everyone else gets a 404. The page is worked out from data the app already keeps, and
+shows totals only, never one person's swipes.
+
+### 5. Run
 
 ```bash
 npm run dev
 ```
 
-Deploy to Vercel (or anywhere that runs Next.js). Set the three environment variables, and
+Deploy to Vercel (or anywhere that runs Next.js). Set the environment variables from `.env.example`, and
 add the production `/auth/callback` URL in Supabase and the production origin in Google.
 
 ## How matching works
