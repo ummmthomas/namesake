@@ -6,6 +6,7 @@ import { CrossIcon, HeartIcon, SlidersIcon, UndoIcon } from "@/components/icons"
 import { Bone, CardSkeleton } from "@/components/Skeleton";
 import { Dangle } from "@/components/Felt";
 import { CardFace } from "./Card";
+import { useDeal } from "./useDeal";
 
 const THRESHOLD = 100;
 
@@ -56,7 +57,7 @@ export default function SwipeView({
       card.style.transition = "transform .36s ease-in, opacity .36s ease-in";
       card.style.transform = `translate(${dir * (innerWidth + 200)}px,-30px) rotate(${dir * 28}deg)`;
       card.style.opacity = "0";
-      const rest = [...(deckRef.current?.querySelectorAll<HTMLElement>(".card:not(.top)") ?? [])].reverse();
+      const rest = [...(deckRef.current?.querySelectorAll<HTMLElement>(".card:not(.top, .blank)") ?? [])].reverse();
       rest.forEach((c, i) => (c.style.transform = `translateY(${i * 10}px) scale(${1 - i * 0.04})`));
       setTimeout(() => {
         busy.current = false;
@@ -137,6 +138,7 @@ export default function SwipeView({
   }, [decide, onUndo]);
 
   const show = queue.slice(0, 3);
+  const deal = useDeal(loading && !show.length, topId);
   return (
     <main className="view">
       <button className="filterpill" onClick={onFilters} aria-label={filters ? `Filters: ${filters}. ${partnerFilters ? `${partnerFilters}. ` : ""}${left}` : "Filters"}>
@@ -149,9 +151,7 @@ export default function SwipeView({
       </button>
       <div className="deck" ref={deckRef}>
         {!show.length ? (
-          loading ? (
-            <CardSkeleton />
-          ) : (
+          !loading && (
             <div className="empty">
               <Dangle piece="moon" />
               <h2>That&apos;s every name</h2>
@@ -174,7 +174,7 @@ export default function SwipeView({
               <div
                 key={n.id}
                 ref={i === 0 ? topRef : undefined}
-                className={`card${i === 0 ? " top" : ""}`}
+                className={`card${i === 0 ? " top" : ""}${n.id === deal.dealt ? " dealt" : ""}`}
                 style={{ transform: i ? `translateY(${i * 10}px) scale(${1 - i * 0.04})` : undefined, zIndex: 10 - i }}
                 aria-hidden={i > 0}
               >
@@ -183,6 +183,7 @@ export default function SwipeView({
             ))
             .reverse()
         )}
+        {deal.blank && <CardSkeleton drop={deal.drop} leaving={deal.leaving} />}
       </div>
       <div className="actions">
         <button className="act big no" aria-label="Pass" disabled={!queue.length} onClick={() => decide(false)}>

@@ -121,7 +121,7 @@ button, a, .cell, .chip { -webkit-user-select: none; user-select: none; -webkit-
 .dangle::before { content: ""; position: absolute; left: 50%; bottom: 66px; width: 2px; height: 100vh; margin-left: -1px; background: var(--cord) }
 .dangle svg { position: relative; display: block; width: 84px; height: 84px; overflow: visible }
 
-@media (max-height: 720px) { .deck .dangle { display: none } } /* the words and buttons need the room */
+@media (max-height: 720px) { .deck .empty .dangle { display: none } } /* the words and buttons need the room */
 
 /* ------------------------------------------------------------------ app shell */
 .app {
@@ -246,8 +246,28 @@ main.view.scroller > * { flex-shrink: 0 }
 .stamp.yes { left: 20px; color: var(--yes); transform: rotate(-12deg) }
 .stamp.no { right: 20px; color: var(--muted); transform: rotate(12deg) }
 
+/* a card on its way: blank, its hem being sewn, with a duck hanging over it. Then the duck is pulled up and
+   the name comes in on the real card, which is already underneath. See useDeal.ts. */
+.blank { z-index: 11 }
+.blank .dangle { margin: auto; transition: translate .7s var(--ease) }
+.sewing { position: absolute; left: 9px; top: 9px; width: calc(100% - 18px); height: calc(100% - 18px); overflow: visible; color: var(--thread); transition: opacity .3s }
+.sewing rect { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 7 5; stroke-linecap: round; animation: sew .8s linear infinite }
+@keyframes sew { to { stroke-dashoffset: -12 } } /* one stitch, so it can start again unnoticed */
+@starting-style { .blank.drop .dangle { translate: 0 -100cqh } }
+.blank.leaving { background: none; box-shadow: none; pointer-events: none }
+.blank.leaving .sewing { opacity: 0 }
+.blank.leaving .dangle { translate: 0 -100cqh; transition: translate .46s cubic-bezier(.5, 0, .8, .4) }
+.dealt > :is(.tint, .initial, .hem) { animation: appear .6s .12s backwards }
+.dealt > :is(.rec, .pills, .cbody, .meta) { animation: rise .55s var(--ease) .2s backwards }
+.dealt > .cbody { animation-delay: .27s }
+.dealt > .meta { animation-delay: .34s }
+.dealt .pop > * { animation: appear .3s backwards }
+.dealt .pop > .bone { animation: bone 1.1s ease-in-out infinite alternate }
+@keyframes appear { from { opacity: 0 } }
+@keyframes rise { from { opacity: 0; translate: 0 18px } }
+
 .actions { display: flex; justify-content: center; align-items: center; gap: 28px; padding: 14px 0 12px; flex: none }
-.act { border-radius: 50%; background: var(--card); display: grid; place-items: center; box-shadow: var(--float); transition: transform .35s var(--spring) }
+.act { border-radius: 50%; background: var(--card); display: grid; place-items: center; box-shadow: var(--float); transition: transform .35s var(--spring), opacity .3s }
 .act:active { transform: scale(.88) }
 .act.big { width: 66px; height: 66px }
 .act.small { width: 46px; height: 46px; color: var(--muted) }

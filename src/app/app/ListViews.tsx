@@ -6,6 +6,7 @@ import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
 import { Bone, CardSkeleton, RowsSkeleton } from "@/components/Skeleton";
 import { Dangle, type FeltPiece } from "@/components/Felt";
 import BigStars, { StarScale } from "./BigStars";
+import { useDeal } from "./useDeal";
 import { CardFace, SpeakButton, byRelevance, popLine, useRecommender, useUI } from "./Card";
 
 export type Ratings = Record<string, { me?: number; partner?: number }>;
@@ -348,6 +349,7 @@ export function RateView({
     return () => document.removeEventListener("keydown", k);
   });
 
+  const deal = useDeal(loading, q[0]?.id);
   const deckMode = mode === "deck" || !matches.length;
   return (
     <main className={`view${deckMode ? "" : " scroller"}`}>
@@ -368,9 +370,7 @@ export function RateView({
       {deckMode ? (
         <>
           <div className="deck">
-            {loading ? (
-              <CardSkeleton />
-            ) : !matches.length ? (
+            {loading ? null : !matches.length ? (
               <Empty piece="star" title="Nothing to rate yet" text="Names you both swipe right on show up here for the showdown." action={["Start swiping", () => go("swipe")]} />
             ) : !q.length ? (
               <Empty
@@ -386,7 +386,7 @@ export function RateView({
                   <div
                     key={n.id}
                     ref={i === 0 ? cardRef : undefined}
-                    className={`card${i === 0 ? " top" : ""}`}
+                    className={`card${i === 0 ? " top" : ""}${n.id === deal.dealt ? " dealt" : ""}`}
                     style={{ cursor: "default", transform: i ? "translateY(10px) scale(.96)" : undefined, zIndex: 10 - i }}
                     aria-hidden={i > 0}
                   >
@@ -395,6 +395,7 @@ export function RateView({
                 ))
                 .reverse()
             )}
+            {deal.blank && <CardSkeleton drop={deal.drop} leaving={deal.leaving} />}
           </div>
           {loading && (
             <div className="bigstars" style={{ flex: "none", paddingBottom: 54 }} aria-hidden>
