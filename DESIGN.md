@@ -25,6 +25,7 @@ Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, 
 - **Dangle.** One felt piece on a cord, at the top of an empty state.
 - **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match".
 - **Clouds** (`components/Clouds.tsx`). Behind the app and onboarding. Settings is plain sky.
+- **App icon** (`components/AppMark.tsx`). The felt heart hanging in the sky. In a browser tab (`favicon.ico`) it is the heart alone: stitches and clouds blur at that size.
 - **You are peach, your partner is lilac**, wherever avatars show initials.
 
 ## Type

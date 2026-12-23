@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 // The brand's cut-out shapes, each drawn in an 80 by 80 box. They hang from the cot mobile and turn up in
 // quiet moments in the app. Draw new ones here, in the felt colours, with a stitch and no outline.
 
-const HEART = "M40 69s-25-15.3-31.7-31C3.7 27 10.7 14 23.3 14c7 0 12 3.7 16.7 9.7C44.7 17.7 49.7 14 56.7 14c12.6 0 19.6 13 15 24C65 53.7 40 69 40 69z";
+export const HEART = "M40 69s-25-15.3-31.7-31C3.7 27 10.7 14 23.3 14c7 0 12 3.7 16.7 9.7C44.7 17.7 49.7 14 56.7 14c12.6 0 19.6 13 15 24C65 53.7 40 69 40 69z";
 const STAR = "M40 12 50.6 27.4 68.5 32.7 57.1 47.6 57.6 66.3 40 60 22.4 66.3 22.9 47.6 11.5 32.7 29.4 27.4z";
-const CLOUD = "M22 60a15 15 0 0 1-1-30 20 20 0 0 1 38-3 16.5 16.5 0 0 1 1 33z";
+export const CLOUD = "M22 60a15 15 0 0 1-1-30 20 20 0 0 1 38-3 16.5 16.5 0 0 1 1 33z";
 const MOON = "M52 12a30 30 0 1 0 16 44A25 25 0 0 1 52 12z";
 
 /** Running stitch just inside a felt shape's edge. */
