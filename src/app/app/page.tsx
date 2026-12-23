@@ -5,10 +5,9 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { loadPairs } from "@/lib/pairs";
 import { homeGeo } from "@/lib/home-geo";
+import { ORIGINS } from "@/lib/filters";
 import type { Geo } from "@/lib/types";
 import NamesakeApp from "./NamesakeApp";
-
-const ORIGINS = ["English", "Irish", "Scottish", "Welsh", "Cornish"];
 
 async function AppPage({ searchParams }: PageProps<"/app">) {
   const sp = await searchParams;

@@ -3,6 +3,18 @@ import { G, type Geo, type Prefs } from "./types";
 /** The part of a member's prefs that chooses names. The shortlist minimum isn't a filter. */
 export type Filters = Omit<Prefs, "final_min">;
 
+/** Where names in the British & Irish collection come from. */
+export const ORIGINS = ["English", "Irish", "Scottish", "Welsh", "Cornish"];
+
+/** What a new member starts with: the same as the defaults in the member_prefs table. */
+export const DEFAULT_PREFS: Prefs = { genders: ["f", "m", "u"], include_curated: true, origins: null, geos: null, max_rank: 500, year_from: 1995, shortens: null, final_min: 4 };
+
+/** Why these filters can't show any names, as a prompt to fix it. Null if they can. */
+export const filterProblem = (p: Filters): string | null =>
+  !p.genders.length ? "Pick at least one gender"
+  : p.geos?.length === 0 && (!p.include_curated || p.origins?.length === 0) ? "Pick a place or the collection"
+  : null;
+
 /** Just the filters from a prefs row, so copying a partner's never brings their user id or shortlist minimum along. */
 export const pickFilters = (p: Filters): Filters => ({
   genders: p.genders,

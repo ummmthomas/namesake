@@ -16,13 +16,13 @@ export default function AcceptInvite({ token, inviterName }: { token: string; in
         onClick={async () => {
           setBusy(true);
           setErr("");
-          const { error } = await supabaseBrowser().rpc("accept_invite", { p_token: token });
+          const { data: pairId, error } = await supabaseBrowser().rpc("accept_invite", { p_token: token });
           if (error) {
             setErr(error.message);
             setBusy(false);
             return;
           }
-          router.push("/app?matched=1");
+          router.push(`/onboarding?filters=${pairId}`);
           router.refresh();
         }}
       >
