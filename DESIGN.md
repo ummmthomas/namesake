@@ -23,9 +23,9 @@ Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, 
 - **Hem** (`.hem`). A running stitch inside a name card, in its gender colour. Only name cards have one, so they stay the thing to look at.
 - **Felt** (`components/Felt.tsx`). Cut-out shapes in peach, butter, mint, rose and lilac, with ink `--on-felt`. The same colours day and night.
 - **Dangle.** One felt piece on a cord, at the top of an empty state.
-- **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match",
 - **Blank card** (`CardSkeleton`, `app/useDeal.ts`). A name card on its way: a running stitch goes round its hem while a felt duck hangs over it.
   When the name is here the duck is pulled up and the details rise in, on the same card.
+- **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match",
   whether it happens live or was waiting when someone came back.
 - **Big stars** (`app/BigStars.tsx`). How a name is rated, in the Rate tab and on "It's a match". One tap rates it and moves on.
 - **Filter fields** (`components/FilterFields.tsx`). One control per filter, the same in onboarding, a question at a time, and in the filter sheet.
