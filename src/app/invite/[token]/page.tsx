@@ -1,9 +1,7 @@
 import { Suspense } from "react";
 import { currentUser } from "@/lib/supabase/server";
-import { NurseryLoading, skyViewport } from "@/components/Nursery";
+import { NurseryLoading } from "@/components/Nursery";
 import InviteScreen, { type InvitePreview } from "./InviteScreen";
-
-export const viewport = skyViewport;
 
 async function InvitePage({ params }: PageProps<"/invite/[token]">) {
   const { token } = await params;

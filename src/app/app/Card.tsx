@@ -127,7 +127,7 @@ function RecBanner({ n }: { n: NameCard }) {
   const r = useRecommender(n);
   if (!r) return null;
   return (
-    <div className="rec">
+    <div className={`rec${r.mine ? " mine" : ""}`}>
       <Avatar name={r.person?.display_name} url={r.person?.avatar_url} />
       <div>
         <b>Personal recommendation</b>
@@ -151,6 +151,7 @@ export function CardFace({ n, extra }: { n: NameCard; extra?: ReactNode }) {
       <div className="initial" style={{ color: g.c }}>
         {n.name[0]}
       </div>
+      <i className="hem" style={{ color: g.c }} />
       <div className="stamp yes">Yes!</div>
       <div className="stamp no">Nope</div>
       <RecBanner n={n} />

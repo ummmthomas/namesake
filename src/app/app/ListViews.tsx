@@ -4,6 +4,7 @@ import { G, firstName, type NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
 import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
 import { Bone, CardSkeleton, RowsSkeleton } from "@/components/Skeleton";
+import { Dangle, type FeltPiece } from "@/components/Felt";
 import { CardFace, SpeakButton, byRelevance, popLine, useRecommender, useUI } from "./Card";
 
 export type Ratings = Record<string, { me?: number; partner?: number }>;
@@ -29,9 +30,10 @@ function RecLine({ n }: { n: NameCard }) {
   return r && <div className="recline">Personal recommendation. {r.text}.</div>;
 }
 
-function Empty({ title, text, action }: { title: string; text: string; action?: [string, () => void] }) {
+function Empty({ piece, title, text, action }: { piece: FeltPiece; title: string; text: string; action?: [string, () => void] }) {
   return (
     <div className="empty inline">
+      <Dangle piece={piece} />
       <h2>{title}</h2>
       <p>{text}</p>
       {action && (
@@ -219,16 +221,17 @@ export function MatchesView({
       ) : !items.length ? (
         mode === "matches" ? (
           hasPartner ? (
-            <Empty title="No matches yet" text={`When you and ${partnerName} both swipe right on a name, it lands here.`} action={["Keep swiping", () => go("swipe")]} />
+            <Empty piece="heart" title="No matches yet" text={`When you and ${partnerName} both swipe right on a name, it lands here.`} action={["Keep swiping", () => go("swipe")]} />
           ) : (
             <Empty
+              piece="moon"
               title="Waiting for your partner"
               text="Matches appear once your partner accepts the invite and likes the same names. Your likes are saved in the meantime, and you can resend the invite from Settings."
               action={["Keep swiping", () => go("swipe")]}
             />
           )
         ) : (
-          <Empty title="No likes yet" text="Swipe right on names you love and they'll land here." action={["Start swiping", () => go("swipe")]} />
+          <Empty piece="heart" title="No likes yet" text="Swipe right on names you love and they'll land here." action={["Start swiping", () => go("swipe")]} />
         )
       ) : (
         <>
@@ -363,9 +366,10 @@ export function RateView({
             {loading ? (
               <CardSkeleton />
             ) : !matches.length ? (
-              <Empty title="Nothing to rate yet" text="Names you both swipe right on show up here for the showdown." action={["Start swiping", () => go("swipe")]} />
+              <Empty piece="star" title="Nothing to rate yet" text="Names you both swipe right on show up here for the showdown." action={["Start swiping", () => go("swipe")]} />
             ) : !q.length ? (
               <Empty
+                piece="bunny"
                 title="Showdown done"
                 text={`You've rated every match. Names you and ${partnerName} both rate highly make the shortlist.`}
                 action={["See the shortlist", () => go("final")]}
@@ -515,6 +519,7 @@ export function FinalView({
         <RowsSkeleton />
       ) : !items.length ? (
         <Empty
+          piece="duck"
           title="Nothing here yet"
           text={
             matches.length

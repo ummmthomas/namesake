@@ -1,0 +1,45 @@
+# Namesake design system
+
+One idea: **a nursery**. Names hang in the sky, controls sit on a blanket, and anything you can pick up is felt.
+Every screen uses it, from the home page to Settings. See them all with sample data at `/preview` (local only).
+
+Tokens live at the top of `src/app/globals.css`. Use them instead of hex codes, and add a token before adding a
+one-off value. Don't scope a look to one screen: if a pattern is worth having, it belongs to the system.
+
+## Surfaces
+
+| Layer | Token | Use |
+| --- | --- | --- |
+| Sky | `--sky`, `--puff` | The ground of every page. Quiet controls on it are puffs |
+| Blanket | `--card` | Whatever comes up from the bottom edge: onboarding steps, the tab bar, sheets |
+| Tile | `--tile` | A grouped panel. White on the sky, muslin on a blanket: it switches by itself |
+| Well | `--well` | Sunken: fields, segments, quiet buttons |
+
+Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, where `--muted` is too pale.
+
+## Patterns
+
+- **Scallop and stitch.** The blanket's top edge. Only for things attached to the bottom of the screen.
+- **Hem** (`.hem`). A running stitch inside a name card, in its gender colour. Only name cards have one, so they stay the thing to look at.
+- **Felt** (`components/Felt.tsx`). Cut-out shapes in peach, butter, mint, rose and lilac, with ink `--on-felt`. The same colours day and night.
+- **Dangle.** One felt piece on a cord, at the top of an empty state.
+- **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match".
+- **Clouds** (`components/Clouds.tsx`). Behind the app and onboarding. Settings is plain sky.
+- **You are peach, your partner is lilac**, wherever avatars show initials.
+
+## Type
+
+Fraunces, soft, for names and titles. The platform's rounded face for everything else.
+
+## Colour with a job
+
+- Raspberry (`--primary`) fills the one main action on a screen. Other actions are quiet buttons or bold ink text.
+- Green (`--yes`) means liking a name. Red (`--danger`) means losing something. Neither is decoration.
+- Pink, blue and green (`--f`, `--m`, `--u`) mean girl, boy and unisex.
+- Selected choices are ink, or white in a segmented control.
+
+## Shape and motion
+
+- Cards `--r-card`, groups `--r-group`, fields `--r-field`, buttons and chips `--r-pill`.
+- Things you press use `--spring`. Things that slide use `--ease`. Hanging things sway.
+- Everything stops for `prefers-reduced-motion`.

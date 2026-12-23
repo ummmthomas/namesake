@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces } from "next/font/google";
+import { SKY } from "@/lib/brand";
 import "./globals.css";
 
 // Variable Fraunces with the SOFT axis: rounded, pillowy serifs for the names themselves.
@@ -19,8 +20,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F2F0F7" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: SKY.light },
+    { media: "(prefers-color-scheme: dark)", color: SKY.dark },
   ],
 };
 

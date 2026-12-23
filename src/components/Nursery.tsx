@@ -1,17 +1,8 @@
 import type { ReactNode } from "react";
-import type { Viewport } from "next";
 import Blanket from "./Blanket";
 import Brand from "./Brand";
 import { Bone, Loading } from "./Skeleton";
 import Sky from "./Sky";
-
-/** Matches the browser's chrome to the sky; everything else is inherited from the root layout. */
-export const skyViewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#CFE4F8" },
-    { media: "(prefers-color-scheme: dark)", color: "#26305F" },
-  ],
-};
 
 /** One screen on the blanket: a scrolling body, with its actions pinned in thumb reach. */
 export function Screen({ title, children, foot }: { title: ReactNode; children?: ReactNode; foot?: ReactNode }) {

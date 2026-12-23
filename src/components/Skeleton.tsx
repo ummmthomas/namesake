@@ -20,6 +20,7 @@ export function Loading({ className, style, children }: { className?: string; st
 export function CardSkeleton() {
   return (
     <Loading className="card">
+      <i className="hem" />
       <div className="pills">
         <Bone w={58} h={28} r={99} />
         <Bone w={74} h={28} r={99} />
@@ -94,13 +95,13 @@ export function LookupSkeleton() {
       <h3>Gender</h3>
       <div className="wrap">
         {[0, 1, 2].map((i) => (
-          <Bone key={i} h={50} r={14} style={{ flex: 1 }} />
+          <Bone key={i} h={50} r={18} style={{ flex: 1 }} />
         ))}
       </div>
       {["Pronunciation", "Meaning", "Origin"].map((l) => (
         <div key={l}>
           <h3>{l}</h3>
-          <Bone h={48} r={12} />
+          <Bone h={52} r={18} />
         </div>
       ))}
     </Loading>
@@ -117,7 +118,12 @@ const TABS = [
 /** The whole app, before we know who's signed in. What never changes is drawn for real, so it doesn't move. */
 export function AppSkeleton() {
   return (
-    <div className="app">
+    <div className="app waiting">
+      <div className="drift" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </div>
       <header className="topbar">
         <span className="pairbtn">
           <span className="avs">
