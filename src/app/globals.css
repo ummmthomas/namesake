@@ -35,6 +35,8 @@
   --m: #3A6FC4; --m-bg: #E4EDFB;
   --u: #2F8762; --u-bg: #DFF2E8;
 
+  --data: #6C4FD0;        /* every chart mark; tints of it for more and less */
+
   /* materials: the same felt by day and night, so what's drawn on it is always --on-felt */
   --peach: #FFB48F; --butter: #FFD766; --mint: #A9DCC0; --rose: #F58AA5; --lilac: #C3B1F2;
   --on-felt: #221D33;
@@ -80,6 +82,7 @@
     --f: #F27DA0; --f-bg: #3A1826;
     --m: #77A3EC; --m-bg: #15223A;
     --u: #5CC292; --u-bg: #11291E;
+    --data: #9A82EE;
     --thread: #8C4660;
     --cord: #8E99C4; --wood: #B98A58; --woodlit: #DDB684;
     --lift: 0 0 0 1px rgba(255, 255, 255, .07);
@@ -591,9 +594,93 @@ button.cell:active, a.cell:active { background: var(--tap) }
 .cell .chev { color: var(--faint); flex: none }
 .gfoot { font-size: 13px; color: var(--sky-muted); line-height: 1.4; margin: 7px 16px 0 }
 
+/* ------------------------------------------------------------------ analytics: the owner's page */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.page.wide { max-width: 1080px; padding-top: 0 }
+.wide .gfoot { margin-top: 16px; max-width: 75ch }
+.dashhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; padding: 26px 0 24px }
+.dashhead > div:first-child { flex: 1 1 420px }
+.dashhead h1 { font: 600 clamp(28px, 4.2vw, 40px)/1.12 var(--serif); font-variation-settings: "SOFT" 100, "opsz" 144; letter-spacing: -.02em; margin: 0; max-width: 21em; text-wrap: balance }
+.dashhead p { margin: 10px 0 0; color: var(--sky-muted) }
+.dashhead .seg { flex: 0 1 360px }
+.dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; transition: opacity .2s }
+.dash[aria-busy=true] { opacity: .55 }
+.panel { position: relative; background: var(--tile); border-radius: var(--r-group); padding: 18px 18px 20px; min-width: 0 }
+.panel h2, .lovednames h2 { font: 600 21px/1.15 var(--serif); font-variation-settings: "SOFT" 100, "opsz" 48; margin: 0 }
+.panel p { margin: 5px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted) }
+.panel.usage { padding: 8px 8px 18px }
+
+/* the numbers, which also pick what the chart shows */
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px }
+.metrics button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 10px; border-radius: var(--r-field); font-size: 13px; min-width: 0 }
+.metrics button[aria-pressed=true] { background: var(--well) }
+.metrics b { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em }
+.metrics small { font-size: 13px; color: var(--muted) }
+.metrics [aria-pressed=true] small { color: var(--ink) }
+
+.colchart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; padding: 54px 10px 0 } /* the top is for the readout */
+.yaxis { display: flex; flex-direction: column; justify-content: space-between; margin: -8px 0; text-align: right }
+.yaxis, .xaxis { font-size: 12px; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums }
+.plot { position: relative; height: 200px; display: flex; align-items: flex-end; touch-action: pan-y; background: linear-gradient(var(--sep), var(--sep)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--sep), var(--sep)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--sep), var(--sep)) 0 100% / 100% 1px no-repeat }
+.plot i { flex: 1; height: calc(var(--h) * 100%); min-width: 0; display: flex; justify-content: center; transition: opacity .12s }
+.plot i::before { content: ""; width: calc(100% - 1px); max-width: 24px; background: var(--data); border-radius: min(4px, 50%) min(4px, 50%) 0 0 }
+.plot i.dim { opacity: .4 }
+.readout { position: absolute; bottom: calc(100% + 4px); left: clamp(76px, calc(var(--x) * 100%), calc(100% - 76px)); transform: translateX(-50%); padding: 7px 12px; border-radius: 12px; background: var(--ink); color: var(--card); font-size: 13px; line-height: 1.3; text-align: center; white-space: nowrap; pointer-events: none; z-index: 2 }
+.readout b { display: block; font-size: 14px }
+.xaxis { grid-column: 2; display: flex; justify-content: space-between; margin-top: 7px }
+.astable { grid-column: 1 / -1; margin-top: 12px; font-size: 14px }
+.astable summary { display: inline-flex; align-items: center; min-height: 36px; font-weight: 600; cursor: pointer }
+.astable > div { position: relative; max-height: 320px; overflow: auto }
+.astable table, .cohorts { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums }
+.astable th, .astable td { padding: 7px 8px; text-align: right; font-weight: 400; white-space: nowrap; border-top: .5px solid var(--sep) }
+.astable thead th, .cohorts thead th { font-weight: 400; font-size: 13px; color: var(--muted) }
+.astable th:first-child { text-align: left }
+
+.shares { margin: 16px 0 0; display: grid; gap: 13px }
+.shares dt { font-size: 15px }
+.shares dd { display: grid; grid-template-columns: minmax(0, 1fr) 46px 40px; align-items: center; margin: 3px 0 0; text-align: right; font-size: 15px; font-variant-numeric: tabular-nums }
+.shares b { font-weight: 600 }
+.shares small { font-size: 14px; color: var(--muted) }
+.track { height: 12px; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--data) 14%, transparent) }
+.track i { display: block; height: 100%; background: var(--data); border-radius: 0 4px 4px 0 }
+
+/* names pegged on a line */
+.lovednames { padding: 20px 0 10px }
+.lovednames > p { margin: 14px 0 0; font-size: 15px; line-height: 1.45; color: var(--sky-muted) }
+.line { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px }
+.line li { display: flex; flex-direction: column; align-items: center; text-align: center; border-top: 2px solid var(--cord) }
+.line svg { width: 80px; overflow: visible; margin-bottom: 4px; transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite alternate }
+.line .peg { stroke: var(--cord); stroke-width: 2 }
+.line b { font-size: 15px; font-weight: 600 }
+.line small { font-size: 13px; color: var(--sky-muted) }
+.panel.none { overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 12px; padding-top: 28px }
+
+.cohorts { margin-top: 12px }
+.cohorts th, .cohorts td { height: 36px; padding: 2px; text-align: center; font-weight: 400 }
+.cohorts th:first-child { text-align: left; padding-left: 0; white-space: nowrap }
+.heat { display: block; padding: 7px 0; border-radius: 6px; background: color-mix(in srgb, var(--data) calc(6% + var(--v) * 46%), transparent) }
+
+.clock { width: 100%; margin-top: 12px; border-collapse: collapse; table-layout: fixed; font-size: 12px; color: var(--muted) }
+.clock th { font-weight: 400; text-align: left; padding: 0 0 4px }
+.clock tbody th { padding: 0 }
+.clock tr > :first-child { width: 34px }
+.clock tbody td { padding: 1px; height: 26px; position: relative }
+.clock i { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--data) calc(var(--v) * 100%), var(--well)) }
+
+@media (min-width: 760px) {
+  .dash { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .usage, .lovednames { grid-column: 1 / -1 }
+  .metrics { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .metrics button { padding: 12px 14px }
+  .plot { height: 240px }
+  .line { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .panel { padding: 22px 24px 24px }
+  .plot i::before { width: calc(100% - 2px) }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important }
 }
 @media (hover: hover) {
-  .iconbtn:hover, .pairbtn:hover, .menu > button:hover, .menu > a:hover, button.cell:hover, a.cell:hover { background: var(--tap) }
+  .iconbtn:hover, .pairbtn:hover, .menu > button:hover, .menu > a:hover, button.cell:hover, a.cell:hover, .metrics button[aria-pressed=false]:hover { background: var(--tap) }
 }
