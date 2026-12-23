@@ -2,10 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
-import { NurseryLoading, skyViewport } from "@/components/Nursery";
+import { NurseryLoading } from "@/components/Nursery";
 import LoginScreen from "./LoginScreen";
-
-export const viewport = skyViewport;
 
 async function Login({ searchParams }: PageProps<"/login">) {
   const sp = await searchParams;

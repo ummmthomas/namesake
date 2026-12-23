@@ -3,10 +3,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { localName } from "@/lib/local-names";
-import { NurseryLoading, skyViewport } from "@/components/Nursery";
+import { NurseryLoading } from "@/components/Nursery";
 import HomeScreen from "./HomeScreen";
-
-export const viewport = skyViewport;
 
 async function Home() {
   const { user } = await currentUser();

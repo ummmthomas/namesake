@@ -4,6 +4,7 @@ import type { NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
 import { CrossIcon, HeartIcon, SlidersIcon, UndoIcon } from "@/components/icons";
 import { Bone, CardSkeleton } from "@/components/Skeleton";
+import { Dangle } from "@/components/Felt";
 import { CardFace } from "./Card";
 
 const THRESHOLD = 100;
@@ -152,6 +153,7 @@ export default function SwipeView({
             <CardSkeleton />
           ) : (
             <div className="empty">
+              <Dangle piece="moon" />
               <h2>That&apos;s every name</h2>
               <p>You&apos;ve seen everything these filters allow. Widen them for more names, or reset your passes in Settings.</p>
               <div className="btnstack">

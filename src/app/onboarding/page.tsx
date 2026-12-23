@@ -2,10 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { loadPairs } from "@/lib/pairs";
-import { NurseryLoading, skyViewport } from "@/components/Nursery";
+import { NurseryLoading } from "@/components/Nursery";
 import Onboarding from "./Onboarding";
-
-export const viewport = skyViewport;
 
 async function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {
   const sp = await searchParams;

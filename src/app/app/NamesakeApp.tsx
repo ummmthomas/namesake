@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { haptic } from "@/lib/haptics";
 import { DeckIcon, GearIcon, MatchesIcon, PlusIcon, RibbonIcon, StarIcon } from "@/components/icons";
@@ -9,7 +9,9 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { setVoicePref } from "@/lib/speech";
 import { filterSummary, sameFilters } from "@/lib/filters";
 import { firstName, type Geo, type NameCard, type Gender, type PairView, type Person, type Popularity, type Prefs, type Rec } from "@/lib/types";
-import { UICtx, CardFace } from "./Card";
+import { UICtx } from "./Card";
+import MatchMoment from "./MatchMoment";
+import Clouds from "@/components/Clouds";
 import SwipeView from "./SwipeView";
 import { MatchesView, RateView, FinalView, finalNames, type Ratings } from "./ListViews";
 import FilterSheet from "./FilterSheet";
@@ -58,6 +60,7 @@ export default function NamesakeApp({
   home,
   origins,
   justPaired,
+  rehearsal,
 }: {
   me: { id: string; name: string; avatar: string | null; voice: string };
   pairs: PairView[];
@@ -67,8 +70,10 @@ export default function NamesakeApp({
   home?: string;
   origins: string[];
   justPaired: boolean;
+  /** Stands in for the database in the local preview at /preview. */
+  rehearsal?: ReturnType<typeof supabaseBrowser>;
 }) {
-  const sb = supabaseBrowser();
+  const sb = rehearsal ?? supabaseBrowser();
   const router = useRouter();
   const pair = pairs.find((p) => p.id === activeId) ?? pairs[0];
   const partnerName = pair.partner ? firstName(pair.partner.display_name) : "your partner";
@@ -375,6 +380,7 @@ export default function NamesakeApp({
   return (
     <UICtx.Provider value={{ geos: geoMap, home, toast, meId: me.id, people }}>
       <div className="app">
+        <Clouds />
         <header className="topbar">
           <PairSwitcher me={me} pairs={pairs} active={pair} onSwitch={switchPair} />
           <div className="topactions">
@@ -453,30 +459,17 @@ export default function NamesakeApp({
         </div>
 
         {celebrate && (
-          <div className="match" role="dialog" aria-modal="true" aria-label={`It's a match: ${celebrate.name}`}>
-            <div className="top">
-              <div className="kicker">It&apos;s a match</div>
-              <div className="big" style={{ "--len": celebrate.name.length } as CSSProperties}>{celebrate.name}</div>
-              <p>You and {partnerName} both love this one.</p>
-            </div>
-            <div className="card">
-              <CardFace n={withRec(withPop(celebrate, pops), recs)} />
-            </div>
-            <div className="btnstack">
-              <button
-                className="btn"
-                onClick={() => {
-                  setCelebrate(null);
-                  setView("rate");
-                }}
-              >
-                Rate it now
-              </button>
-              <button className="btn ghost" onClick={() => setCelebrate(null)}>
-                Keep swiping
-              </button>
-            </div>
-          </div>
+          <MatchMoment
+            n={withRec(withPop(celebrate, pops), recs)}
+            me={me.name}
+            partner={pair.partner?.display_name}
+            partnerName={partnerName}
+            onRate={() => {
+              setCelebrate(null);
+              setView("rate");
+            }}
+            onClose={() => setCelebrate(null)}
+          />
         )}
       </div>
     </UICtx.Provider>
