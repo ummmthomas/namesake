@@ -101,7 +101,7 @@ export default function Preview() {
     appBack: () => app(back),
     appBackOne: () => app(backOne),
     appLoading: () => <AppSkeleton />,
-    settings: () => <Settings me={ME} pairs={[PAIR]} stats={{ [PAIR.id]: { swipes: 212, likes: 5, ratings: 2 } }} />,
+    settings: () => <Settings me={ME} pairs={[PAIR]} stats={{ [PAIR.id]: { swipes: 212, likes: 5, ratings: 2 } }} rehearsal={{ sb: full, leave: () => show("home") }} />,
     analytics: () => <Dashboard report={sampleUsage(range)} range={range} onRange={setRange} />,
     analyticsEmpty: () => <Dashboard report={sampleUsage(range, true)} range={range} onRange={setRange} />,
     analyticsProblem: () => <DashboardProblem>The database said: canceling statement due to statement timeout</DashboardProblem>,

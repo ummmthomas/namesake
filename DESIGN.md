@@ -2,6 +2,7 @@
 
 One idea: **a nursery**. Names hang in the sky, controls sit on a blanket, and anything you can pick up is felt.
 Every screen uses it, from the home page to Settings. See them all with sample data at `/preview` (local only).
+To use the whole app as a test member, with a pretend partner, go to `/preview/account` (also local only).
 
 Tokens live at the top of `src/app/globals.css`. Use them instead of hex codes, and add a token before adding a
 one-off value. Don't scope a look to one screen: if a pattern is worth having, it belongs to the system.
@@ -23,6 +24,8 @@ Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, 
 - **Hem** (`.hem`). A running stitch inside a name card, in its gender colour. Only name cards have one, so they stay the thing to look at.
 - **Felt** (`components/Felt.tsx`). Cut-out shapes in peach, butter, mint, rose and lilac, with ink `--on-felt`. The same colours day and night.
 - **Dangle.** One felt piece on a cord, at the top of an empty state.
+- **Blank card** (`CardSkeleton`, `app/useDeal.ts`). A name card on its way: a running stitch goes round its hem while a felt duck hangs over it.
+  When the name is here the duck is pulled up and the details rise in, on the same card.
 - **Cot mobile** (`components/Sky.tsx`). For meeting and matching: onboarding, invites, and "It's a match",
   whether it happens live or was waiting when someone came back.
 - **Big stars** (`app/BigStars.tsx`). How a name is rated, in the Rate tab and on "It's a match". One tap rates it and moves on.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { Dangle } from "./Felt";
 import { ChevronDown, ChevronLeft, CrossIcon, DeckIcon, GearIcon, HeartIcon, MatchesIcon, PlusIcon, RibbonIcon, SlidersIcon, StarIcon, UndoIcon } from "./icons";
 
 /** One placeholder shape. `w` and `h` take any CSS length; numbers are px. */
@@ -16,34 +17,20 @@ export function Loading({ className, style, children }: { className?: string; st
   );
 }
 
-/** Stands in for a name card. Goes inside a `.deck`. */
-export function CardSkeleton() {
+/**
+ * A card with no name on it yet: its hem is being sewn while a duck hangs over it. Goes inside a `.deck`.
+ * `drop` lets the duck down from above; `leaving` pulls it back up, over the real card. See useDeal.ts.
+ */
+export function CardSkeleton({ drop, leaving }: { drop?: boolean; leaving?: boolean }) {
+  const look = `card blank${drop ? " drop" : ""}${leaving ? " leaving" : ""}`;
+  // one element throughout, so the duck leaves from wherever it had got to
   return (
-    <Loading className="card">
-      <i className="hem" />
-      <div className="pills">
-        <Bone w={58} h={28} r={99} />
-        <Bone w={74} h={28} r={99} />
-      </div>
-      <div className="cbody">
-        <Bone w="72%" h={58} r={16} style={{ marginBottom: 18 }} />
-        <div className="pron">
-          <Bone w={120} h={20} />
-          <Bone w={44} h={44} r="50%" />
-        </div>
-      </div>
-      <div className="meta">
-        <Bone w={56} />
-        <Bone w="80%" />
-        <Bone w={44} />
-        <Bone w="35%" />
-        <Bone w={50} />
-        <div className="pop">
-          <Bone w="65%" />
-          <Bone w="50%" />
-        </div>
-      </div>
-    </Loading>
+    <div className={look} role={leaving ? undefined : "status"} aria-busy={!leaving} aria-label={leaving ? undefined : "Loading"} aria-hidden={leaving}>
+      <svg className="sewing" aria-hidden>
+        <rect width="100%" height="100%" rx="21" />
+      </svg>
+      <Dangle piece="duck" />
+    </div>
   );
 }
 

@@ -34,6 +34,7 @@ export default function RecommendSheet({
   inDeck,
   onClose,
   onChanged,
+  rehearsal,
 }: {
   open: boolean;
   pairId: string;
@@ -41,8 +42,10 @@ export default function RecommendSheet({
   inDeck: Record<string, Rec>;
   onClose: () => void;
   onChanged: (added: string[], removed?: string) => Promise<void>;
+  /** Stands in for the database, and for /api/lookup, in the local previews. */
+  rehearsal?: ReturnType<typeof supabaseBrowser>;
 }) {
-  const sb = supabaseBrowser();
+  const sb = rehearsal ?? supabaseBrowser();
   const { geos, home, meId, toast } = useUI();
   const [tab, setTab] = useState<"new" | "saved">("new");
   const [name, setName] = useState("");
@@ -78,10 +81,14 @@ export default function RecommendSheet({
     setBusy("lookup");
     setErr("");
     try {
-      const r = await fetch(`/api/lookup?name=${encodeURIComponent(name.trim())}`);
-      if (r.status === 400) return setErr("That doesn't look like a name. Use letters only.");
-      if (!r.ok) throw new Error();
-      const l = (await r.json()) as Lookup;
+      let l: Lookup;
+      if (rehearsal) l = (await rehearsal.rpc("lookup_name", { p_name: name.trim() })).data as Lookup;
+      else {
+        const r = await fetch(`/api/lookup?name=${encodeURIComponent(name.trim())}`);
+        if (r.status === 400) return setErr("That doesn't look like a name. Use letters only.");
+        if (!r.ok) throw new Error();
+        l = (await r.json()) as Lookup;
+      }
       setFound(l);
       setF((old) => ({ gender: l.draft.gender, origin: l.draft.origin ?? "", pron: l.draft.pron ?? "", meaning: l.draft.meaning ?? "", note: old.note }));
     } catch {
