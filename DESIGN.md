@@ -2,6 +2,7 @@
 
 One idea: **a nursery**. Names hang in the sky, controls sit on a blanket, and anything you can pick up is felt.
 Every screen uses it, from the home page to Settings. See them all with sample data at `/preview` (local only).
+To use the whole app as a test member, with a pretend partner, go to `/preview/account` (also local only).
 
 Tokens live at the top of `src/app/globals.css`. Use them instead of hex codes, and add a token before adding a
 one-off value. Don't scope a look to one screen: if a pattern is worth having, it belongs to the system.

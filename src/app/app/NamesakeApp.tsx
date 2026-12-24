@@ -63,6 +63,7 @@ export default function NamesakeApp({
   origins,
   justPaired,
   rehearsal,
+  leave,
 }: {
   me: { id: string; name: string; avatar: string | null; voice: string };
   pairs: PairView[];
@@ -74,6 +75,8 @@ export default function NamesakeApp({
   justPaired: boolean;
   /** Stands in for the database in the local preview at /preview. */
   rehearsal?: ReturnType<typeof supabaseBrowser>;
+  /** Stands in for page changes, in the test account at /preview/account. */
+  leave?: (href: string) => void;
 }) {
   const sb = rehearsal ?? supabaseBrowser();
   const router = useRouter();
@@ -415,9 +418,9 @@ export default function NamesakeApp({
   const switchPair = useCallback(
     async (id: string) => {
       await sb.from("profiles").update({ active_pair_id: id }).eq("id", me.id);
-      router.push(`/app?pair=${id}`);
+      (leave ?? router.push)(`/app?pair=${id}`);
     },
-    [sb, me.id, router]
+    [sb, me.id, router, leave]
   );
 
   // ---------------------------------------------------------- render
@@ -510,6 +513,7 @@ export default function NamesakeApp({
           inDeck={recs}
           onClose={() => setAdding(false)}
           onChanged={recsChanged}
+          rehearsal={rehearsal}
         />
         <div className={`toast${toastMsg ? " show" : ""}`} role="status" aria-live="polite">
           {toastMsg}

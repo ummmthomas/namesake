@@ -13,6 +13,8 @@ import { ActionSheet } from "@/components/Sheet";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 
 type Me = { id: string; name: string; email: string; avatar: string | null; voice: string };
+/** Stands in for the database, and for leaving the account, in the local previews. */
+type Rehearsal = { sb: ReturnType<typeof supabaseBrowser>; leave: () => void };
 type Stats = Record<string, { swipes: number; likes: number; ratings: number }>;
 
 const SAMPLES = [
@@ -33,6 +35,7 @@ function PairSection({
   onChanged,
   toast,
   confirm,
+  sb,
 }: {
   me: Me;
   pair: PairView;
@@ -40,8 +43,8 @@ function PairSection({
   onChanged: () => void;
   toast: (m: string) => void;
   confirm: (c: Confirm) => void;
+  sb: Rehearsal["sb"];
 }) {
-  const sb = supabaseBrowser();
   const [name, setName] = useState(pair.name ?? "");
   const [invite, setInvite] = useState(pair.invite);
   const partner = pair.partner ? firstName(pair.partner.display_name) : null;
@@ -182,8 +185,8 @@ function PairSection({
   );
 }
 
-export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView[]; stats: Stats }) {
-  const sb = supabaseBrowser();
+export default function Settings({ me, pairs, stats, rehearsal }: { me: Me; pairs: PairView[]; stats: Stats; rehearsal?: Rehearsal }) {
+  const sb = rehearsal?.sb ?? supabaseBrowser();
   const router = useRouter();
   const [toastMsg, setToastMsg] = useState("");
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -308,7 +311,7 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
             ) : (
               <div className="ghead" aria-hidden />
             )}
-            <PairSection me={me} pair={p} stats={stats[p.id] ?? { swipes: 0, likes: 0, ratings: 0 }} toast={toast} confirm={confirm} onChanged={() => router.refresh()} />
+            <PairSection sb={sb} me={me} pair={p} stats={stats[p.id] ?? { swipes: 0, likes: 0, ratings: 0 }} toast={toast} confirm={confirm} onChanged={() => router.refresh()} />
           </section>
         ))
       ) : (
@@ -330,6 +333,7 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
         <button
           className="cell"
           onClick={async () => {
+            if (rehearsal) return rehearsal.leave();
             await sb.auth.signOut();
             router.push("/");
             router.refresh();
@@ -345,6 +349,7 @@ export default function Settings({ me, pairs, stats }: { me: Me; pairs: PairView
               message: "Removes you from every pair and permanently deletes your profile, swipes and ratings. This can't be undone.",
               label: "Delete account",
               run: async () => {
+                if (rehearsal) return rehearsal.leave();
                 const res = await fetch("/api/account", { method: "DELETE" });
                 if (!res.ok) return toast(((await res.json()) as { error?: string }).error ?? "Couldn't delete account");
                 router.push("/");
