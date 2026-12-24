@@ -300,7 +300,7 @@ export default function Settings({ me, pairs, stats, rehearsal }: { me: Me; pair
 
       {pairs.length ? (
         pairs.map((p, i) => (
-          <section key={p.id}>
+          <section key={p.id} className="sections">
             {i === 0 ? (
               <h3 className="ghead">
                 Your pairs

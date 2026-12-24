@@ -20,7 +20,7 @@ Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, 
 
 ## Patterns
 
-- **Scallop and stitch.** The blanket's top edge. Only for things attached to the bottom of the screen.
+- **Scallop and stitch.** The blanket's edge, facing the sky. Only for things attached to the bottom of the screen, or to the left of a wide one.
 - **Hem** (`.hem`). A running stitch inside a name card, in its gender colour. Only name cards have one, so they stay the thing to look at.
 - **Felt** (`components/Felt.tsx`). Cut-out shapes in peach, butter, mint, rose and lilac, with ink `--on-felt`. The same colours day and night.
 - **Dangle.** One felt piece on a cord, at the top of an empty state.
@@ -32,6 +32,21 @@ Secondary text is `--muted` on a surface and `--sky-muted` straight on the sky, 
 - **Filter fields** (`components/FilterFields.tsx`). One control per filter, the same in onboarding, a question at a time, and in the filter sheet.
 - **Clouds** (`components/Clouds.tsx`). Behind the app and onboarding. Settings is plain sky.
 - **You are peach, your partner is lilac**, wherever avatars show initials.
+
+## Wide screens
+
+From 900px wide and 560px tall, **the blanket hangs down the left** instead of lying along the bottom. The rules are together under
+"wide screens" in `globals.css`; `lib/wide.ts` has the same query for scripts. Phones on their side keep the phone layout.
+
+- The tab bar becomes the menu, with the pair at the top, and Recommend a name and Settings at the bottom.
+- Onboarding, sign-in, invites and "It's a match" put their words on the blanket, with the cot mobile large in the sky beside it.
+- Sheets come in from the left, over the menu, with a close button instead of a handle. Confirmations open in the middle.
+- What's on the sky is held to `--measure` and centred, so titles and edges stay put from tab to tab.
+- From 1040px the name card lies down: the name on the left, its details on the right.
+- From 1200px a list shows the whole card for the picked name beside it, where a match can be rated. The picked tile has an ink ring.
+- From 1360px the deck has the matches and likes so far beside it (`app/SoFar.tsx`).
+- Lists become a tile for each name. The shortlist is an order, so it stays in one column.
+- With a mouse, say which keys work (`.bykeys`); with a finger, how to swipe (`.bytouch`).
 
 ## Type
 

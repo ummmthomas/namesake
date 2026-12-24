@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import { isWide } from "@/lib/wide";
+import { CrossIcon } from "./icons";
 
 /** Locks page scroll and listens for Escape while an overlay is open. */
 function useOverlay(open: boolean, onClose: () => void) {
@@ -22,6 +24,7 @@ function useOverlay(open: boolean, onClose: () => void) {
 
 /**
  * A bottom sheet. Drag the handle (or the title) down to dismiss, tap the scrim, or press Escape.
+ * On a wide screen it comes in from the left instead, with a close button in place of the handle.
  */
 export default function Sheet({
   open,
@@ -49,7 +52,7 @@ export default function Sheet({
     if (!el || !grab) return;
     let y0 = 0, dy = 0, t0 = 0, on = false;
     const down = (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest("button")) return;
+      if (isWide() || (e.target as HTMLElement).closest("button")) return;
       on = true; y0 = e.clientY; dy = 0; t0 = Date.now();
       grab.setPointerCapture(e.pointerId);
       el.style.transition = "none";
@@ -88,7 +91,11 @@ export default function Sheet({
           {title && (
             <div className="sheethead">
               <h2>{title}</h2>
-              {headerAction}
+              {headerAction ?? (
+                <button className="iconbtn wideonly" aria-label="Close" onClick={onClose}>
+                  <CrossIcon size={20} />
+                </button>
+              )}
             </div>
           )}
         </div>

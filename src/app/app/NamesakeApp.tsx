@@ -12,8 +12,10 @@ import { DEFAULT_PREFS, filterSummary, sameFilters } from "@/lib/filters";
 import { firstName, type Geo, type NameCard, type Gender, type PairView, type Person, type Popularity, type Prefs, type Rec } from "@/lib/types";
 import { UICtx } from "./Card";
 import MatchMoment from "./MatchMoment";
+import Brand from "@/components/Brand";
 import Clouds from "@/components/Clouds";
 import SwipeView from "./SwipeView";
+import SoFar from "./SoFar";
 import { MatchesView, RateView, FinalView, finalNames, type Ratings } from "./ListViews";
 import FilterSheet from "./FilterSheet";
 import RecommendSheet from "./RecommendSheet";
@@ -85,6 +87,7 @@ export default function NamesakeApp({
   const geoMap = useMemo(() => Object.fromEntries(geos.map((g) => [g.code, g])), [geos]);
 
   const [view, setView] = useState<View>("swipe");
+  const [list, setList] = useState<"matches" | "likes">(); // which list Matches opens on, when they asked for one
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [partnerPrefs, setPartnerPrefs] = useState<Prefs | null>(null);
   const [queue, setQueue] = useState<NameCard[]>([]);
@@ -415,6 +418,11 @@ export default function NamesakeApp({
     return Object.fromEntries(list.map((p) => [p.id, p]));
   }, [me.id, me.name, me.avatar, pair.partner]);
 
+  const showList = (which: "matches" | "likes") => {
+    setList(which);
+    setView("matches");
+  };
+
   const switchPair = useCallback(
     async (id: string) => {
       await sb.from("profiles").update({ active_pair_id: id }).eq("id", me.id);
@@ -442,13 +450,16 @@ export default function NamesakeApp({
       <div className={`app${moment && !leaving ? " behind" : ""}`}>
         <Clouds />
         <header className="topbar">
+          <Brand />
           <PairSwitcher me={me} pairs={pairs} active={pair} onSwitch={switchPair} />
           <div className="topactions">
             <button className="iconbtn" aria-label="Recommend a name" onClick={() => setAdding(true)}>
               <PlusIcon size={24} />
+              <span className="wideonly">Recommend a name</span>
             </button>
             <Link className="iconbtn" href="/settings" aria-label="Settings">
               <GearIcon size={22} />
+              <span className="wideonly">Settings</span>
             </Link>
           </div>
         </header>
@@ -464,12 +475,13 @@ export default function NamesakeApp({
             onDecide={decide}
             onUndo={undo}
             onFilters={() => setSheet(true)}
-            onShowLikes={() => setView("matches")}
+            onShowLikes={() => showList("likes")}
             hasLikes={likes.length > 0}
+            beside={<SoFar loading={loadingPair} matches={matches} likes={likes} partnerName={pair.partner ? partnerName : null} onShow={showList} />}
           />
         )}
         {view === "matches" && (
-          <MatchesView loading={loadingPair} matches={matches} fresh={fresh} likes={likes} ratings={ratings} partnerName={partnerName} hasPartner={!!pair.partner} onUnlike={unlike} go={setView} />
+          <MatchesView start={list} onRate={rate} loading={loadingPair} matches={matches} fresh={fresh} likes={likes} ratings={ratings} partnerName={partnerName} hasPartner={!!pair.partner} onUnlike={unlike} go={setView} />
         )}
         {view === "rate" && <RateView loading={loadingPair} matches={matches} ratings={ratings} partnerName={partnerName} onRate={rate} go={setView} />}
         {view === "final" && (
@@ -478,6 +490,7 @@ export default function NamesakeApp({
             matches={matches}
             ratings={ratings}
             min={prefs.final_min}
+            onRate={rate}
             partnerName={partnerName}
             onMin={(k) => {
               setPrefs((p) => ({ ...p, final_min: k }));
@@ -495,6 +508,7 @@ export default function NamesakeApp({
               aria-current={view === id ? "page" : undefined}
               onClick={() => {
                 if (view !== id) haptic(4);
+                setList(undefined);
                 setView(id);
               }}
             >

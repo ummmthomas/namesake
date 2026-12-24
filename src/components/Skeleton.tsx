@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import Brand from "./Brand";
 import { Dangle } from "./Felt";
 import { ChevronDown, ChevronLeft, CrossIcon, DeckIcon, GearIcon, HeartIcon, MatchesIcon, PlusIcon, RibbonIcon, SlidersIcon, StarIcon, UndoIcon } from "./icons";
 
@@ -112,6 +113,7 @@ export function AppSkeleton() {
         <i />
       </div>
       <header className="topbar">
+        <Brand />
         <span className="pairbtn">
           <span className="avs">
             <Bone w={30} h={30} r="50%" />
@@ -122,13 +124,15 @@ export function AppSkeleton() {
         <div className="topactions" aria-hidden>
           <span className="iconbtn">
             <PlusIcon size={24} />
+            <span className="wideonly">Recommend a name</span>
           </span>
           <span className="iconbtn">
             <GearIcon size={22} />
+            <span className="wideonly">Settings</span>
           </span>
         </div>
       </header>
-      <main className="view">
+      <main className="view swiping">
         <div className="filterpill">
           <SlidersIcon size={18} />
           <span className="what">
@@ -158,6 +162,7 @@ export function AppSkeleton() {
         <div className="hint" style={{ visibility: "hidden" }}>
           &nbsp;
         </div>
+        <aside className="sofar" aria-hidden />
       </main>
       <nav className="tabbar" aria-hidden>
         {TABS.map(([label, Icon], i) => (
@@ -191,7 +196,7 @@ export function SettingsSkeleton() {
         <span className="title">Settings</span>
         <span />
       </nav>
-      <Loading>
+      <Loading className="sections">
         <h3 className="ghead">Profile</h3>
         <div className="group">
           <div className="cell" style={{ paddingTop: 12, paddingBottom: 12 }}>

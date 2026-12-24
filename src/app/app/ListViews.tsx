@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { G, firstName, type NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
+import { useRoomy } from "@/lib/wide";
 import { CrossIcon, ShareIcon, UndoIcon } from "@/components/icons";
 import { Bone, CardSkeleton, RowsSkeleton } from "@/components/Skeleton";
 import { Dangle, type FeltPiece } from "@/components/Felt";
@@ -47,6 +48,70 @@ function Empty({ piece, title, text, action }: { piece: FeltPiece; title: string
   );
 }
 
+type Rate = (n: NameCard, stars: number | null) => void;
+
+/** Your stars for a match, to set or change, and your partner's. */
+function RateRow({ n, r, partnerName, onRate }: { n: NameCard; r: Ratings[string]; partnerName: string; onRate: Rate }) {
+  return (
+    <>
+      <div className="stars" role="group" aria-label={`Your rating for ${n.name}`}>
+        {[1, 2, 3, 4, 5].map((k) => (
+          <button
+            key={k}
+            className={`star ${k <= (r.me ?? 0) ? "on" : ""}`}
+            aria-label={`${k} star${k > 1 ? "s" : ""}`}
+            aria-pressed={k <= (r.me ?? 0)}
+            onClick={() => {
+              haptic(4);
+              onRate(n, r.me === k ? null : k);
+            }}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      <div className="whostars">
+        {firstName(partnerName)}: {r.partner ? <span className="mini">{stars(r.partner)}</span> : "not rated yet"}
+      </div>
+    </>
+  );
+}
+
+/**
+ * On roomy screens, a list with the whole card for one of its names alongside: the first, until another is picked.
+ * Elsewhere it's just the list. `tile` goes on each name's tile, and `title` wraps its name.
+ */
+function usePicked(items: NameCard[]) {
+  const roomy = useRoomy();
+  const [id, setId] = useState<string>();
+  const picked = roomy ? (items.find((n) => n.id === id) ?? items[0]) : undefined;
+  return {
+    picked,
+    tile: (n: NameCard) => (roomy ? { className: `pickable${n === picked ? " picked" : ""}`, onClick: () => setId(n.id) } : {}),
+    title: (n: NameCard): ReactNode =>
+      roomy ? (
+        <button className="pick" aria-pressed={n === picked} onClick={() => setId(n.id)}>
+          {n.name}
+        </button>
+      ) : (
+        n.name
+      ),
+  };
+}
+
+function Detail({ n, children }: { n: NameCard; children?: ReactNode }) {
+  return (
+    <aside className="detail" aria-label={`About ${n.name}`}>
+      <div className="deck">
+        <div className="card" key={n.id}>
+          <CardFace n={n} />
+        </div>
+      </div>
+      {children && <div className="rating">{children}</div>}
+    </aside>
+  );
+}
+
 /** Share sheet where there is one, otherwise copy to the clipboard. */
 async function shareList(title: string, text: string, toast: (m: string) => void) {
   if (typeof navigator.share === "function") {
@@ -77,7 +142,7 @@ function ShareButton({ onClick }: { onClick: () => void }) {
  * A list row you can drag left to reveal Remove. The ✕ does the same job for mouse, keyboard
  * and screen reader users; on touch screens it stays hidden until focused.
  */
-function SwipeRow({ children, label, onRemove }: { children: ReactNode; label: string; onRemove: () => void }) {
+function SwipeRow({ children, label, onRemove, tile }: { children: ReactNode; label: string; onRemove: () => void; tile?: { className?: string; onClick?: () => void } }) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -128,7 +193,7 @@ function SwipeRow({ children, label, onRemove }: { children: ReactNode; label: s
     };
   }, [open]);
   return (
-    <div className="swiperow">
+    <div className={`swiperow ${tile?.className ?? ""}`} onClick={tile?.onClick}>
       <button className="reveal" aria-hidden tabIndex={-1} onClick={onRemove}>
         Remove
       </button>
@@ -159,7 +224,9 @@ export function MatchesView({
   ratings,
   partnerName,
   hasPartner,
+  start,
   onUnlike,
+  onRate,
   go,
 }: {
   loading: boolean;
@@ -170,15 +237,19 @@ export function MatchesView({
   ratings: Ratings;
   partnerName: string;
   hasPartner: boolean;
+  /** The list to open on, when they came for a particular one. */
+  start?: "matches" | "likes";
   onUnlike: (n: NameCard) => void;
+  onRate: Rate;
   go: (v: "swipe" | "rate") => void;
 }) {
   const { geos, toast } = useUI();
-  const [mode, setMode] = useState<"matches" | "likes">(hasPartner ? "matches" : "likes");
+  const [mode, setMode] = useState<"matches" | "likes">(start ?? (hasPartner ? "matches" : "likes"));
   const [g, setG] = useState<"all" | "f" | "m" | "u">("all");
   const base = mode === "matches" ? matches : likes;
   const items = base.filter((n) => g === "all" || n.gender === g);
   const matchIds = new Set(matches.map((m) => m.id));
+  const { picked, tile, title } = usePicked(items);
 
   const listText = () => base.map((n) => `${n.name}${n.pron ? ` (/${n.pron}/)` : ""}, ${G[n.gender].label.toLowerCase()}${n.origin ? `, ${n.origin}` : ""}${n.meaning ? `: ${n.meaning}` : ""}`).join("\n");
   const row = (n: NameCard) => (
@@ -186,7 +257,7 @@ export function MatchesView({
       <span className="dot" style={{ background: G[n.gender].c }} />
       <div className="info">
         <div className="nm">
-          {n.name}
+          {title(n)}
           {mode === "likes" && matchIds.has(n.id) && <span className="tag">Match</span>}
           {mode === "matches" && !ratings[n.id]?.me && fresh.includes(n.id) && <span className="tag">New</span>}
           {mode === "matches" && ratings[n.id]?.me && <span className="mini">{stars(ratings[n.id].me)}</span>}
@@ -240,22 +311,27 @@ export function MatchesView({
           <Empty piece="heart" title="No likes yet" text="Swipe right on names you love and they'll land here." action={["Start swiping", () => go("swipe")]} />
         )
       ) : (
-        <>
-          <div className="rows">
-            {items.map((n) =>
-              mode === "likes" ? (
-                <SwipeRow key={n.id} label={`Remove ${n.name}`} onRemove={() => onUnlike(n)}>
-                  {row(n)}
-                </SwipeRow>
-              ) : (
-                <div className="item" key={n.id}>
-                  {row(n)}
-                </div>
-              )
-            )}
+        <div className="split">
+          <div>
+            <div className="rows">
+              {items.map((n) =>
+                mode === "likes" ? (
+                  <SwipeRow key={n.id} tile={tile(n)} label={`Remove ${n.name}`} onRemove={() => onUnlike(n)}>
+                    {row(n)}
+                  </SwipeRow>
+                ) : (
+                  <div key={n.id} {...tile(n)} className={`item ${tile(n).className ?? ""}`}>
+                    {row(n)}
+                  </div>
+                )
+              )}
+            </div>
+            {mode === "likes" && <p className="listfoot swipehint">Swipe a name left to remove it.</p>}
           </div>
-          {mode === "likes" && <p className="listfoot swipehint">Swipe a name left to remove it.</p>}
-        </>
+          {picked && (
+            <Detail n={picked}>{matchIds.has(picked.id) && <RateRow n={picked} r={ratings[picked.id] ?? {}} partnerName={partnerName} onRate={onRate} />}</Detail>
+          )}
+        </div>
       )}
       {mode === "matches" && matches.some((m) => !ratings[m.id]?.me) && (
         <button className="btn block listcta" onClick={() => go("rate")}>
@@ -429,25 +505,7 @@ export function RateView({
                 <div className="item rate" key={n.id}>
                   <div className="info">
                     <div className="nm">{n.name}</div>
-                    <div className="stars" role="group" aria-label={`Your rating for ${n.name}`}>
-                      {[1, 2, 3, 4, 5].map((k) => (
-                        <button
-                          key={k}
-                          className={`star ${k <= (r.me ?? 0) ? "on" : ""}`}
-                          aria-label={`${k} star${k > 1 ? "s" : ""}`}
-                          aria-pressed={k <= (r.me ?? 0)}
-                          onClick={() => {
-                            haptic(4);
-                            onRate(n, r.me === k ? null : k);
-                          }}
-                        >
-                          ★
-                        </button>
-                      ))}
-                    </div>
-                    <div className="whostars">
-                      {firstName(partnerName)}: {r.partner ? <span className="mini">{stars(r.partner)}</span> : "not rated yet"}
-                    </div>
+                    <RateRow n={n} r={r} partnerName={partnerName} onRate={onRate} />
                   </div>
                   <SpeakButton n={n} small />
                 </div>
@@ -473,6 +531,7 @@ export function FinalView({
   ratings,
   min,
   partnerName,
+  onRate,
   onMin,
   go,
 }: {
@@ -481,17 +540,19 @@ export function FinalView({
   ratings: Ratings;
   min: number;
   partnerName: string;
+  onRate: Rate;
   onMin: (k: number) => void;
   go: (v: "swipe" | "rate") => void;
 }) {
   const { geos, toast } = useUI();
   const items = finalNames(matches, ratings, min);
+  const { picked, tile, title } = usePicked(items.map(({ n }) => n));
   const waiting = matches.filter((n) => ratings[n.id]?.me && !ratings[n.id]?.partner).length;
   const mine = matches.filter((n) => !ratings[n.id]?.me).length;
   const listText = () =>
     items.map(({ n, r }, i) => `${i + 1}. ${n.name}: you ${stars(r.me)}, ${firstName(partnerName)} ${stars(r.partner)}${n.pron ? ` (/${n.pron}/)` : ""}${n.meaning ? `. ${n.meaning}` : ""}`).join("\n");
   return (
-    <main className="view scroller">
+    <main className="view scroller ranked">
       <header className="largetitle">
         <h1>Shortlist</h1>
         {!!items.length && <ShareButton onClick={() => shareList("Our shortlist", listText(), toast)} />}
@@ -521,25 +582,32 @@ export function FinalView({
           action={mine ? ["Rate names", () => go("rate")] : matches.length ? undefined : ["Start swiping", () => go("swipe")]}
         />
       ) : (
-        <div className="rows">
-          {items.map(({ n, r }, i) => (
-            <div className="item" key={n.id}>
-              <span className="rank">{i + 1}</span>
-              <div className="info">
-                <div className="nm">{n.name}</div>
-                <div className="sub">{sub(n, geos)}</div>
-                <div className="whostars">
-                  <span>
-                    You <span className="mini">{stars(r.me)}</span>
-                  </span>
-                  <span>
-                    {firstName(partnerName)} <span className="mini">{stars(r.partner)}</span>
-                  </span>
+        <div className="split">
+          <div className="rows">
+            {items.map(({ n, r }, i) => (
+              <div key={n.id} {...tile(n)} className={`item ${tile(n).className ?? ""}`}>
+                <span className="rank">{i + 1}</span>
+                <div className="info">
+                  <div className="nm">{title(n)}</div>
+                  <div className="sub">{sub(n, geos)}</div>
+                  <div className="whostars">
+                    <span>
+                      You <span className="mini">{stars(r.me)}</span>
+                    </span>
+                    <span>
+                      {firstName(partnerName)} <span className="mini">{stars(r.partner)}</span>
+                    </span>
+                  </div>
                 </div>
+                <SpeakButton n={n} small />
               </div>
-              <SpeakButton n={n} small />
-            </div>
-          ))}
+            ))}
+          </div>
+          {picked && (
+            <Detail n={picked}>
+              <RateRow n={picked} r={ratings[picked.id] ?? {}} partnerName={partnerName} onRate={onRate} />
+            </Detail>
+          )}
         </div>
       )}
     </main>

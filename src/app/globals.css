@@ -213,31 +213,32 @@ main.view.scroller > * { flex-shrink: 0 }
 .pop .row .muted { font-weight: 400 }
 .pop .row small { display: block; color: var(--muted); font-size: 13px; font-weight: 400 }
 .spark { flex: none; margin-left: auto }
+/* these are for upright cards: the landscape one on wide screens has its details beside the name */
 /* short cards (small phones, or Safari's toolbars showing): drop repeats before anything collides */
-@container card (max-height: 620px) {
+@container card (max-height: 620px) and (max-width: 590px) {
   .rec ~ .meta .pop .row:nth-child(n+3) { display: none }
 }
-@container card (max-height: 500px) {
+@container card (max-height: 500px) and (max-width: 590px) {
   .pop .row:nth-child(n+3) { display: none }
   .rec ~ .meta .pop .row:nth-child(n+2) { display: none }
   .rec ~ .meta .origin, .rec ~ .meta .short { display: none }
   .rec q { -webkit-line-clamp: 2 }
 }
-@container card (max-height: 400px) {
+@container card (max-height: 400px) and (max-width: 590px) {
   .name { font-size: min(44px, calc(100cqw / (var(--len, 1) * .58))); margin-bottom: 8px }
   .cbody { padding: 6px 0 }
   .meta { padding-top: 10px; gap: 5px 12px; font-size: 14px }
   .meta .origin, .meta .short { display: none } /* origin is already shown as a pill */
   .pop .spark { display: none } /* the words need the width */
 }
-@container card (max-height: 400px) {
+@container card (max-height: 400px) and (max-width: 590px) {
   .rec { padding-top: 16px; padding-bottom: 8px; margin-bottom: 10px }
   .rec q { -webkit-line-clamp: 1; font-size: 15px }
 }
 @container card (max-width: 260px) {
   .pron .txt { font-size: 16px }
 }
-@container card (max-height: 270px) {
+@container card (max-height: 270px) and (max-width: 590px) {
   .name { font-size: min(36px, calc(100cqw / (var(--len, 1) * .58))) }
   .speak { width: 36px; height: 36px }
   .pop .row:nth-child(n+2) { display: none }
@@ -715,6 +716,196 @@ button.cell:active, a.cell:active { background: var(--tap) }
   .line { grid-template-columns: repeat(6, minmax(0, 1fr)) }
   .panel { padding: 22px 24px 24px }
   .plot i::before { width: calc(100% - 2px) }
+}
+
+/* ------------------------------------------------------------------ wide screens
+   The blanket hangs down the left instead of lying along the bottom: it's the menu, the onboarding panel and
+   every sheet, always with its scallops facing the sky. Short windows, like a phone on its side, keep the
+   phone layout. Keep the query in step with lib/wide.ts. */
+.wideonly, .bykeys, .topbar .brand, .sofar { display: none }
+@media (hover: hover) and (pointer: fine) {
+  .bytouch { display: none }
+  .bykeys { display: inline }
+  .act:not(:disabled):hover, .bigstar:hover { transform: scale(1.06) }
+  .btn:not(:disabled):hover { filter: brightness(1.07) }
+  .chip:not(.on):hover, .ochip:not(.on):hover, .filterpill:hover { filter: brightness(.97) }
+  .textbtn:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px }
+}
+kbd { display: inline-block; min-width: 24px; padding: 2px 6px; border-radius: 7px; background: var(--puff); color: var(--ink); font: 600 13px/1.3 var(--sans); text-align: center }
+
+@media (min-width: 900px) and (min-height: 560px) {
+  :root { --rail: 268px; --side: clamp(430px, 38vw, 580px); --gutter: 40px }
+  .wideonly { display: revert }
+
+  /* the edge, turned to face right */
+  .blanket::before, .tabbar::before, .sheet::before { inset: 0 auto 0 calc(100% - 1px); width: 14px; height: auto; background: radial-gradient(circle at 0 50%, var(--card) 13.5px, transparent 14px) 0 0 / 14px 28px round }
+  .blanket::after, .tabbar::after, .sheet::after { inset: 0 5px 0 auto; border-top: 0; border-right: 2px dashed var(--thread) }
+
+  /* app: the tab bar becomes the menu. The top bar's contents are laid over it. */
+  .app { max-width: none; grid-template: auto auto minmax(0, 1fr) auto / var(--rail) minmax(0, 1fr) }
+  .topbar { display: contents }
+  .topbar .brand, .topbar .pairbtn, .topactions { grid-column: 1; z-index: 21; --ring: var(--card) }
+  .topbar .brand { display: inline-flex; grid-row: 1; margin: 22px 26px 14px }
+  .topbar .pairbtn { grid-row: 2; max-width: none; margin: 0 20px 0 14px; padding: 6px 12px 6px 10px; border-radius: var(--r-field); background: var(--well) }
+  .topbar .pairbtn .lbl { flex: 1; text-align: left }
+  .topbar .pairbtn svg { margin-left: auto; color: var(--muted) }
+  .topactions { grid-row: 4; flex-direction: column; gap: 2px; padding: 0 20px 20px 14px }
+  .topactions .iconbtn, .tabbar button { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; height: 46px; padding: 0 14px; border-radius: var(--r-field); font-size: 16px; font-weight: 600; letter-spacing: 0 }
+  .topactions .iconbtn { color: var(--muted) }
+  .topactions svg { width: 26px; flex: none }
+  .topactions .wideonly { white-space: nowrap }
+  .tabbar { grid-area: 1 / 1 / -1 / 2; z-index: 20; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 152px 20px 0 14px }
+  .tabbar button { flex: none }
+  .tabbar button.on { background: var(--well) }
+  .tabbar .badge { position: static; margin-left: auto }
+
+  /* app: what's on the sky beside it, held to --measure and centred */
+  main.view { --measure: 520px; grid-area: 1 / 2 / -1 / 3; padding: 24px max(var(--gutter), calc((100% - var(--measure)) / 2)) 18px; justify-content: center }
+  main.view.scroller { --measure: 960px; padding-bottom: 48px }
+  main.view:has(.largetitle) { justify-content: flex-start; padding-top: 32px } /* so titles stay put from tab to tab */
+  .deck { flex: 0 1 640px }
+  .actions { padding: 22px 0 14px }
+  .hint { margin: 0 }
+  .largetitle { padding-bottom: 16px }
+  .largetitle h1 { font-size: 46px }
+  main .seg { width: 100%; max-width: 420px }
+  .chiprow { margin: 14px 0 4px; padding: 0; flex-wrap: wrap }
+  .app .toast { left: calc(50% + var(--rail) / 2) }
+
+  /* lists: every name is its own tile */
+  main .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 16px; background: none; border-radius: 0; overflow: visible }
+  main .rows > * { border-radius: var(--r-group) }
+  main .item { padding: 18px 16px 18px 20px; align-items: flex-start }
+  main .item + .item::before, main .swiperow + .swiperow::before { display: none }
+  main .swiperow > .item { height: 100% }
+  main .item .nm { font-size: 27px }
+  main .item .dot { margin-top: 13px }
+  main .empty.inline { min-height: 460px }
+  .view .listcta.btn { align-self: flex-start; width: auto; min-width: 240px }
+  /* the shortlist is an order, so it stays one column, with the stars lined up */
+  .ranked .rows { grid-template-columns: minmax(0, 1fr) }
+  .ranked .item { align-items: center }
+  .ranked .item .rank { font-size: 30px; width: 36px; margin: 0; align-self: center }
+  .ranked .item .info { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px }
+  .ranked .item .whostars { grid-area: 1 / 2 / 3 / 3; align-self: center; flex-direction: column; align-items: flex-end; gap: 4px; margin: 0 }
+
+  /* sheets come in from the left, over the menu */
+  .sheet { inset: 0 auto 0 0; margin: 0; width: 460px; max-width: none; max-height: none; transform: translateX(calc(-100% - 16px)) }
+  .sheet.open { transform: none }
+  .grab { display: none }
+  .grabzone { cursor: auto; touch-action: auto; padding: 26px 28px 10px }
+  .sheethead h2 { font-size: 30px }
+  .sheet .scroll { padding: 0 28px 16px }
+  .sheetfoot { padding: 16px 28px 24px }
+
+  /* questions are asked in the middle */
+  .asheet { left: 50%; right: auto; top: 50%; bottom: auto; width: 400px; padding: 0; opacity: 0; transform: translate(-50%, -50%) scale(.94); transition: transform .3s var(--ease), opacity .2s }
+  .asheet.open { opacity: 1; transform: translate(-50%, -50%) }
+
+  /* onboarding, home, sign-in, invites and matches: words on the blanket, the mobile in the sky beside it */
+  .ob { max-width: none; flex-direction: row-reverse }
+  .ob .sky { flex: 1 1 0; height: auto; min-height: 0; min-width: 0 }
+  .ob .blanket { flex: 0 0 var(--side); box-shadow: none }
+  .ob .obstep { justify-content: center; padding: 84px 0 40px }
+  .obstep.leaving { inset: 0 }
+  .ob .obbody { flex: 0 1 auto; padding: 8px 52px 18px }
+  .ob .obfoot { padding: 10px 52px 0 }
+  .obbody h1 { font-size: clamp(38px, 3.5vw, 54px); margin-bottom: 14px }
+  .obbody > p { font-size: 18px; line-height: 1.5; max-width: 44ch }
+  .obbrand, .obback { position: fixed; z-index: 1; top: 26px; left: 52px }
+  .obback { left: 40px }
+  .beads { height: 96px }
+  .cot { inset: 96px 0 0 }
+  .rig { font-size: min(2.5cqh, 2.3cqw, 20px) }
+
+  .match .obbody h1 { font-size: min(92px, calc((var(--side) - 104px) / (var(--len, 1) * .58))) }
+  .match .obstep { padding-top: 40px }
+  .match .obbody > p { max-width: none }
+  .match.leaving .cot, .match.leaving .beads { translate: 0 -100dvh }
+  .match.leaving .blanket { translate: calc(var(--rail) - 100%) 0 }
+  @starting-style {
+    .match .cot, .match .beads { translate: 0 -100dvh }
+    .match .blanket { translate: calc(var(--rail) - 100%) 0 }
+  }
+
+  /* settings: what it's about on the left, the controls on the right */
+  .settings.page { max-width: 940px; display: grid; align-content: start; padding-bottom: 64px }
+  .settings.page, .settings .sections { grid-template-columns: 190px minmax(0, 1fr); column-gap: 32px }
+  .settings .sections { display: grid; grid-column: 1 / -1; align-content: start }
+  .settings .navbar { grid-column: 1 / -1; min-height: 64px; margin-bottom: 4px }
+  .settings .ghead { grid-column: 1; flex-direction: column; justify-content: flex-start; align-items: flex-start; margin: 40px 0 0; font: 600 21px/1.15 var(--serif); font-variation-settings: "SOFT" 100, "opsz" 48; color: var(--ink) }
+  .settings .ghead .textbtn { padding: 0; font-family: var(--sans); font-size: 15px }
+  .settings .group, .settings .gfoot { grid-column: 2 }
+  .settings .ghead + .group { margin-top: 28px }
+}
+
+/* room for the name card to lie down: the name on the left, its details on the right. The one beside a list stays upright. */
+@media (min-width: 1040px) and (min-height: 560px) {
+  main.view, main.view.scroller { --measure: 1100px }
+  main > .deck { flex-basis: 540px }
+  main > .deck .card { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 40px; padding: 38px 42px 40px }
+  main > .deck .card.blank { display: flex }
+  main > .deck .card .tint { height: 80% }
+  main > .deck .card .initial { right: -.04em; top: -.2em; font-size: 460px }
+  main > .deck .card .rec { grid-column: 1 / -1; margin: -38px -42px 24px; padding: 26px 42px 16px }
+  main > .deck .card .pills { grid-area: 2 / 1 }
+  main > .deck .card .cbody { grid-area: 3 / 1; justify-content: flex-end; padding: 0 }
+  main > .deck .card .name { font-size: min(124px, 27cqh, calc(56cqw / (var(--len, 1) * .58))); margin-bottom: 20px }
+  main > .deck .card .pron .txt { font-size: 23px }
+  main > .deck .card .meta { grid-area: 3 / 2; align-self: end; border: 0; padding: 0; gap: 14px 18px; font-size: 16px }
+  main > .deck .card .pop { gap: 9px }
+  main > .deck .card .stamp { top: 44px; font-size: 48px }
+  main > .deck .card .stamp.yes { left: 44px }
+  main > .deck .card .stamp.no { right: 44px }
+}
+
+/* room for two things at once: the deck with what it's added up to, or a list with one name's card */
+@media (min-width: 1200px) and (min-height: 560px) {
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; margin-top: 16px }
+  .split .rows { margin-top: 0 }
+  .pickable { cursor: pointer; transition: box-shadow .15s }
+  .pickable:hover { box-shadow: 0 0 0 2px var(--cord) }
+  .pickable.picked { box-shadow: 0 0 0 2.5px var(--ink) }
+  .pick { font: inherit; text-align: left; border-radius: 6px }
+  .detail { position: sticky; top: 0 }
+  .detail .deck { height: clamp(340px, calc(100dvh - 375px), 540px) }
+  .detail .card { touch-action: auto; animation: appear .25s }
+  .detail .rating { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 8px 18px; border-radius: var(--r-group); background: var(--tile) }
+  .detail .whostars { margin: 0 }
+}
+@media (min-width: 1360px) and (min-height: 560px) {
+  main.view.swiping { display: grid; grid-template: auto minmax(0, 540px) auto auto / minmax(0, 1fr) 290px; column-gap: 28px; align-content: center }
+  main.view.swiping > * { grid-column: 1 }
+  .swiping > .deck { height: 100% }
+  main.swiping > .deck .card:not(.blank) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px }
+  main.view.swiping > .sofar { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; height: 0; min-height: calc(100% - 2px); /* as tall as the deck, whatever's in it */ margin-top: 2px; padding: 8px 0 0; border-radius: var(--r-card); background: var(--tile); overflow: hidden }
+  .sofar section { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column }
+  .sofar section:first-child:not(:last-child) { max-height: 45% }
+  .sofar section:last-child { flex: 1 1 0 }
+  .sofar section + section { border-top: .5px solid var(--sep); padding-top: 6px }
+  .sofar header { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 18px 0 20px }
+  .sofar h2 { margin: 0; font: 600 21px/1.15 var(--serif); font-variation-settings: "SOFT" 100, "opsz" 48 }
+  .sofar .n { font: 500 15px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums }
+  .sofar .textbtn { font-size: 14px }
+  .sofar ul { flex: 1; min-height: 0; margin: 0; padding: 0 0 10px; list-style: none; overflow-y: auto; overscroll-behavior: contain }
+  .sofar li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px 0 20px; animation: rise .45s var(--ease) }
+  .sofar .dot { flex: none; width: 8px; height: 8px; border-radius: 50% }
+  .sofar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-size: 17px }
+  .sofar p, .sofar [role=status] { margin: 0; padding: 2px 20px 16px; color: var(--muted); font-size: 15px; line-height: 1.45 }
+}
+
+/* clouds have further to go. Stars spread out instead. */
+@media (min-width: 900px) and (min-height: 560px) and (prefers-color-scheme: light) {
+  .drift i { animation: drift-wide 130s linear infinite }
+  .drift i:nth-child(1) { top: 16%; scale: 1.5; animation-delay: -38s }
+  .drift i:nth-child(2) { top: 46%; animation-duration: 170s; animation-delay: -128s }
+  .drift i:nth-child(3) { top: 76%; scale: 1.8; animation-duration: 190s; animation-delay: -96s }
+}
+@keyframes drift-wide { from { transform: translateX(-280px) } to { transform: translateX(calc(100vw + 280px)) } }
+@media (min-width: 900px) and (min-height: 560px) and (prefers-color-scheme: dark) {
+  .drift i:nth-child(1) { left: 24% }
+  .drift i:nth-child(2) { left: 48%; top: 58% }
+  .drift i:nth-child(3) { left: 74%; top: 30% }
 }
 
 @media (prefers-reduced-motion: reduce) {
