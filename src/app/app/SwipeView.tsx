@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import type { NameCard } from "@/lib/types";
 import { haptic } from "@/lib/haptics";
 import { CrossIcon, HeartIcon, SlidersIcon, UndoIcon } from "@/components/icons";
@@ -28,6 +28,7 @@ export default function SwipeView({
   onFilters,
   onShowLikes,
   hasLikes,
+  beside,
 }: {
   queue: NameCard[];
   loading: boolean;
@@ -40,6 +41,8 @@ export default function SwipeView({
   onFilters: () => void;
   onShowLikes: () => void;
   hasLikes: boolean;
+  /** Goes next to the deck where there's room. */
+  beside?: ReactNode;
 }) {
   const topRef = useRef<HTMLDivElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
@@ -140,7 +143,7 @@ export default function SwipeView({
   const show = queue.slice(0, 3);
   const deal = useDeal(loading && !show.length, topId);
   return (
-    <main className="view">
+    <main className="view swiping">
       <button className="filterpill" onClick={onFilters} aria-label={filters ? `Filters: ${filters}. ${partnerFilters ? `${partnerFilters}. ` : ""}${left}` : "Filters"}>
         <SlidersIcon size={18} />
         <span className="what">
@@ -198,8 +201,12 @@ export default function SwipeView({
       </div>
       {/* keeps its space once hidden, so the deck doesn't jump after the first swipe */}
       <div className="hint" style={{ visibility: !canUndo && queue.length ? "visible" : "hidden" }}>
-        Swipe right if you like it, left to pass
+        <span className="bytouch">Swipe right if you like it, left to pass</span>
+        <span className="bykeys">
+          Drag the card, or press <kbd>←</kbd> to pass and <kbd>→</kbd> to like
+        </span>
       </div>
+      {beside}
     </main>
   );
 }
